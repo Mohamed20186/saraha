@@ -18,7 +18,16 @@
         "passwordContainsName": "يجب ألا تحتوي كلمة المرور على اسمك",
         "invalidLogoutType": "نوع تسجيل الخروج غير صحيح",
         "invalidOtp": "رمز التحقق غير صحيح",
-        "emptyUpdate": "أدخل حقلًا واحدًا على الأقل لتحديثه"
+        "emptyUpdate": "أدخل حقلًا واحدًا على الأقل لتحديثه",
+        "invalidObjectId": "المعرّف غير صحيح",
+        "messageContentMin": "الرسالة يجب ألا تقل عن حرف واحد",
+        "messageContentMax": "الرسالة يجب ألا تزيد عن {{max}} حرف",
+        "messageEmpty": "اكتب رسالة أو أرفق ملف",
+        "attachmentsMax": "يمكنك إرفاق {{max}} ملفات كحد أقصى",
+        "invalidPage": "رقم الصفحة يجب أن يكون عدداً صحيحاً يبدأ من 1",
+        "invalidLimit": "عدد النتائج يجب أن يكون بين 1 و100",
+        "invalidMessageFilter": "الفلتر يجب أن يكون all أو unread أو starred",
+        "invalidBoolean": "القيمة يجب أن تكون true أو false"
     },
     "auth": {
         "signup": {
@@ -44,6 +53,20 @@
         },
         "resetPassword": {
             "success": "تم تغيير كلمة المرور بنجاح، سجّل الدخول من جديد"
+        }
+    },
+    "message": {
+        "create": {
+            "success": "تم إرسال الرسالة بنجاح"
+        },
+        "list": {
+            "success": "تم جلب الرسائل بنجاح"
+        },
+        "update": {
+            "success": "تم تحديث الرسالة بنجاح"
+        },
+        "delete": {
+            "success": "تم حذف الرسالة بنجاح"
         }
     }
 }

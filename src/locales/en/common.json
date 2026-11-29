@@ -18,7 +18,16 @@
         "passwordContainsName": "Password must not contain your name",
         "invalidLogoutType": "Invalid logout type",
         "invalidOtp": "Invalid verification code",
-        "emptyUpdate": "Provide at least one field to update"
+        "emptyUpdate": "Provide at least one field to update",
+        "invalidObjectId": "Invalid identifier",
+        "messageContentMin": "Message must be at least 1 character",
+        "messageContentMax": "Message cannot exceed {{max}} characters",
+        "messageEmpty": "Write a message or attach a file",
+        "attachmentsMax": "You can attach at most {{max}} files",
+        "invalidPage": "Page must be a whole number starting from 1",
+        "invalidLimit": "Limit must be a whole number between 1 and 100",
+        "invalidMessageFilter": "Filter must be one of: all, unread, starred",
+        "invalidBoolean": "Value must be true or false"
     },
     "auth": {
         "signup": {
@@ -44,6 +53,20 @@
         },
         "resetPassword": {
             "success": "Password reset successfully. Please log in again"
+        }
+    },
+    "message": {
+        "create": {
+            "success": "Message sent successfully"
+        },
+        "list": {
+            "success": "Messages retrieved successfully"
+        },
+        "update": {
+            "success": "Message updated successfully"
+        },
+        "delete": {
+            "success": "Message deleted successfully"
         }
     }
 }

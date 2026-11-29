@@ -53,8 +53,7 @@ export const createMessageSchema = (t) => {
         .optional(),
     })
     .superRefine((data, ctx) => {
-      // A missing content field is only allowed when a file was uploaded.
-      // An empty or whitespace-only content field fails its own length check.
+     
       const contentProvided = data.body.content !== undefined;
       const hasAttachments = (data.files?.length ?? 0) > 0;
 

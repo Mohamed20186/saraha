@@ -6,9 +6,7 @@ import { userRepo } from "../../repo/user.repo.js";
 
 const UPLOADS_ROOT = path.resolve(process.cwd(), "uploads");
 
-// Turns a stored attachment path such as /uploads/messages/<file>.png into an
-// absolute path, but only inside uploads/. Anything else is ignored so a
-// hand-edited database row can never make the API delete an arbitrary file.
+
 const resolveUploadPath = (attachment) => {
   if (typeof attachment !== "string" || !attachment.startsWith("/uploads/")) {
     return null;
@@ -29,8 +27,7 @@ const removeFiles = async (absolutePaths) => {
   );
 };
 
-// Called when validation rejects an upload, so rejected requests do not leave
-// files behind on disk.
+
 export const discardUploads = async (files = []) => {
   await removeFiles((files ?? []).map((file) => file?.path));
 };
@@ -56,7 +53,6 @@ export const createMessage = async ({ receiverId, content, attachments = [] }) =
 
   const data = { receiverId, attachments };
 
-  // The model requires content unless there is at least one attachment.
   if (content) {
     data.content = content;
   }
@@ -82,7 +78,6 @@ export const listMessages = async ({ userId, page, limit, filter = "all" }) => {
 
   const { data, pagination } = await messageRepo.paginate({
     filter: filters,
-    // Anonymous messages never expose who sent them.
     projection: { receiverId: 0, senderId: 0 },
     options: {
       page,
@@ -100,8 +95,7 @@ export const listMessages = async ({ userId, page, limit, filter = "all" }) => {
 
 export const updateMessage = async ({ userId, messageId, data }) => {
   const message = await messageRepo.updateOne({
-    // receiverId in the filter keeps the ownership check atomic: another
-    // user's message can never be updated, even with a valid id.
+  
     filter: { _id: messageId, receiverId: userId },
     data,
     options: { projection: { receiverId: 0, senderId: 0 } },

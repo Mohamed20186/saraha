@@ -19,8 +19,7 @@ import {
 
 const attachmentTypes = [...fileTypes.images, ...fileTypes.pdf];
 
-// Validation runs after the upload, so a rejected request would otherwise
-// leave its files on disk.
+
 const validateCreateMessage = (req, res, next) => {
   validation(createMessageSchema)(req, res, async (error) => {
     if (!error) {

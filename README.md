@@ -2,7 +2,7 @@
 
 A Node.js REST API for account authentication, email verification, and user profiles. Built with Express, MongoDB, and Redis.
 
-> This repository currently implements auth and user features. Anonymous messaging is not implemented yet.
+> This repository implements auth, user profile, and anonymous messaging features.
 
 ## Features
 
@@ -11,6 +11,8 @@ A Node.js REST API for account authentication, email verification, and user prof
 - Rotate refresh tokens with one-time-use revocation, and log out of all sessions.
 - Read and update your profile, view public profiles, and access an admin-only profile route.
 - Encrypt optional phone numbers with AES-256-GCM.
+- Send anonymous messages to a profile through its public link, with up to three image or PDF attachments.
+- Manage your inbox: paginated list, unread and starred filters, mark read, star, and delete.
 - Arabic and English validation/auth messages through the `Accept-Language` header. Some messages remain English-only.
 
 ### Email verification rules
@@ -103,6 +105,10 @@ All paths below are relative to the server address. Send request bodies as JSON 
 | `PATCH` | `/user/profile` | Access token | Update your name and/or phone |
 | `GET` | `/user/admin-profile` | Admin access token | Get the authenticated admin's profile |
 | `GET` | `/user/user-profile/:userId` | None | Get a public profile without password, email, or phone |
+| `POST` | `/message/:userId` | None | Send an anonymous message to that user |
+| `GET` | `/message` | Access token | List the messages you received |
+| `PATCH` | `/message/:messageId` | Access token | Mark a message read or starred |
+| `DELETE` | `/message/:messageId` | Access token | Delete a message you received |
 
 Use `Authorization: Bearer <accessToken>` for profile routes and `Authorization: Bearer <refreshToken>` for refresh/logout. The middleware also accepts Basic credentials on authenticated routes other than logout, but token rotation needs an actual refresh token, so use Bearer for that route.
 
@@ -145,6 +151,24 @@ Send `POST /auth/login`:
 ```
 
 Successful login returns `data.accessToken` and `data.refreshToken`.
+
+### Anonymous messages
+
+`POST /message/:userId` is public: it is the page behind a profile's share link. Send JSON or `multipart/form-data`:
+
+```json
+{ "content": "شغلك في الـ backend تحفة، كمل 🔥" }
+```
+
+`content` is 1-5000 characters and is required unless you upload a file. To attach files, send `multipart/form-data` with the text in `content` and up to three files in `attachments` (JPEG, PNG, or PDF, 5 MB each). A message stores no sender identity, so it cannot be traced to an account.
+
+Received messages are read with the access token. Pagination defaults to page 1 and 10 messages; `limit` accepts 1-100 and `filter` accepts `all`, `unread`, or `starred`:
+
+```bash
+curl "http://localhost:3000/message?page=1&limit=10&filter=unread" -H "Authorization: Bearer <accessToken>"
+```
+
+The list is newest first, and each item has `id`, `content`, `attachments`, `isRead`, `isStarred`, and `createdAt`. Pagination details are returned in `meta`. `PATCH /message/:messageId` accepts `isRead` and/or `isStarred`; `DELETE` removes the message and its uploaded files. Both work only on messages sent to your own account.
 
 ### Profile updates and logout
 
@@ -191,8 +215,9 @@ src/
   config/       Environment loading and i18n configuration
   database/     MongoDB/Redis connections and Mongoose models
   locales/      Arabic and English translations
-  module/auth/  Authentication routes, services, and validation
-  module/user/  User routes, services, and validation
+  module/auth/     Authentication routes, services, and validation
+  module/message/  Anonymous message routes, services, and validation
+  module/user/     User routes, services, and validation
   repo/         Database access helpers
   tests/        Node.js tests
   app.js        Express application
@@ -204,4 +229,5 @@ src/
 - MongoDB and Redis are needed for normal startup. Startup also synchronizes Mongoose indexes.
 - SMTP verification failure logs a warning and does not stop the server. Signup and resend still require successful email sending.
 - OTP cooldowns and attempt limits are not a general API rate limiter. The app does not currently configure general request rate limiting or Helmet.
-- There are no anonymous-message, password-reset, or Google sign-in API routes yet.
+- Uploaded files are stored on local disk under `uploads/` and served from `/uploads`. Nothing is uploaded to external storage, so a deployed instance with an ephemeral disk loses them.
+- There is no rate limiting on the public message route yet, and no Google sign-in API route.

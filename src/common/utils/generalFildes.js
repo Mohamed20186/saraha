@@ -71,7 +71,9 @@ const generalFields = (t) => {
       buffer : z.instanceof(Buffer).optional(),
       destination : z.string().optional(),
       path : z.string(),
-      filename : z.string().optional()
+      filename : z.string().optional(),
+      // Set by processFile() after checking the real file content.
+      detectedMimeType : z.string().optional()
     })
 
   };

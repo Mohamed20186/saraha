@@ -9,6 +9,8 @@ export const validation = (schemaFactory) => {
       body: req.body,
       query: req.query,
       headers: req.headers,
+      files : req.files,
+      file :req.file
     });
 
     if (!result.success) {

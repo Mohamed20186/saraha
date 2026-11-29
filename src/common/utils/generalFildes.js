@@ -61,6 +61,19 @@ const generalFields = (t) => {
           ? t("validation.required")
           : t("validation.emailInvalid"),
     }),
+   
+    file :(lang)=> z.strictObject({
+      fieldname : z.string(),
+      originalname : z.string(),
+      encoding:z.string(),
+      mimetype:z.string(),
+      size:z.number(),
+      buffer : z.instanceof(Buffer).optional(),
+      destination : z.string().optional(),
+      path : z.string(),
+      filename : z.string().optional()
+    })
+
   };
 };
 

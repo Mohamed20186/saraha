@@ -91,6 +91,7 @@ userController.get(
 userController.post(
   "/image",
   authenticate({ tokenType: TokenType.accessTokenType }),
+<<<<<<< HEAD
   multerMiddleware({storageFolder:"users" , types : fileTypes.images}).single("image"),
   processFile(fileTypes.images),
   async (req, res, next) => {
@@ -103,5 +104,26 @@ userController.post(
       },
       message: "Image uploaded successfully",
     });
+=======
+  multerMiddleware({ storageFolder: "users", types: fileTypes.images }).single(
+    "image",
+  ),
+  processFile({ types: fileTypes.images }),
+  async (req, res, next) => {
+    try {
+      const image = `/uploads/users/${req.file.filename}`;
+
+      await us.updateUser(req.auth.sub, { image });
+
+      response({
+        res,
+        data: { image },
+        statusCode: 200,
+        message: "Profile image uploaded successfully",
+      });
+    } catch (error) {
+      next(error);
+    }
+>>>>>>> bd35b453a0c74e5a47d09e88a10b01e4600ef4c8
   },
 );

@@ -1,4 +1,5 @@
 import { ZodError } from "zod";
+import multer from "multer";
 
 export const errorHandler = (err, req, res, next) => {
   if (res.headersSent) {
@@ -19,6 +20,7 @@ export const errorHandler = (err, req, res, next) => {
     });
   }
 
+<<<<<<< HEAD
   // Multer errors: multer itself never sets statusCode.
   if (err.name === "MulterError") {
     const multerStatus = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
@@ -28,6 +30,14 @@ export const errorHandler = (err, req, res, next) => {
         err.code === "LIMIT_FILE_SIZE"
           ? "File is too large"
           : `File upload error: ${err.code}`,
+=======
+  if (err instanceof multer.MulterError) {
+    const tooLarge = err.code === "LIMIT_FILE_SIZE";
+
+    return res.status(tooLarge ? 413 : 400).json({
+      success: false,
+      message: tooLarge ? "File is too large" : err.message,
+>>>>>>> bd35b453a0c74e5a47d09e88a10b01e4600ef4c8
     });
   }
 

@@ -19,6 +19,18 @@ export const errorHandler = (err, req, res, next) => {
     });
   }
 
+  // Multer errors: multer itself never sets statusCode.
+  if (err.name === "MulterError") {
+    const multerStatus = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+    return res.status(multerStatus).json({
+      success: false,
+      message:
+        err.code === "LIMIT_FILE_SIZE"
+          ? "File is too large"
+          : `File upload error: ${err.code}`,
+    });
+  }
+
   const statusCode = Number(err.statusCode || err.status);
 
   const status =

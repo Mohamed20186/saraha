@@ -6,7 +6,6 @@ import { hashEnum } from "../enums/hash.enum.js";
 
 export const hashPassword = async ({
   plainText,
-  minor = "b",
   lib = hashEnum.bcrypt,
 }) => {
   if (typeof plainText !== "string" || !plainText.length) {
@@ -14,7 +13,7 @@ export const hashPassword = async ({
   }
   switch (lib) {
     case hashEnum.bcrypt:
-      let salt = await genSalt(saltRounds, minor);
+      let salt = await genSalt(saltRounds);
       let rerult = await hash(plainText, salt);
       return rerult;
       break;

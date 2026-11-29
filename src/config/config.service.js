@@ -13,7 +13,6 @@ export default {
     db_url: process.env.DB_URL,
     bcryptSaltRounds: Number(process.env.BCRYPT_SALT_ROUNDS || 10),
     ENC_KEY: process.env.ENC_KEY,
-    ENC_IV_LENGTH: Number(process.env.ENC_IV_LENGTH || 16),
     ALGORITHM: process.env.ALGORITHM,
     JWT_ACCESS_ADMIN_SECRET: process.env.JWT_ACCESS_ADMIN_SECRET,
     JWT_REFRESH_ADMIN_SECRET: process.env.JWT_REFRESH_ADMIN_SECRET,

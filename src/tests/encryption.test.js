@@ -1,10 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import {
-  encryptData,
-  decryptData
-} from "../common/security/encryption.js";
+// Must be set before encryption.js (via config.service.js) is imported.
+Object.assign(process.env, {
+  ENC_KEY: Buffer.alloc(32, 7).toString("base64"),
+  ALGORITHM: "aes-256-gcm",
+});
+
+const { encryptData, decryptData } = await import(
+  "../common/security/encryption.js"
+);
 
 
 // Test 1: Encryption and Decryption

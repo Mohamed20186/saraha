@@ -77,11 +77,11 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.virtual("userName").set(function (value) {
-  let [firstName, lastName] = value.split(" ")
-  this.firstName = firstName
-  this.lastName = lastName
+  const parts = String(value).trim().split(/\s+/);
+  this.firstName = parts[0];
+  this.lastName = parts.slice(1).join(" ");
 }).get(function () {
-  return `${this.firstName} ${this.lastName} `
+  return `${this.firstName} ${this.lastName}`.trim();
 })
 
 

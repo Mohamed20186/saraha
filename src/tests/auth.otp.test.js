@@ -440,7 +440,7 @@ test("login returns tokens for verified accounts", async () => {
   assert.ok(tokens.refreshToken);
 });
 
-test("login rejects wrong password and unknown email with the same 404", async () => {
+test("login rejects wrong password and unknown email with the same 401", async () => {
   resetState();
   const hashed = await security.hashPassword({
     plainText: validSignup.password,
@@ -455,13 +455,13 @@ test("login rejects wrong password and unknown email with the same 404", async (
 
   await assert.rejects(
     as.login({ email: validSignup.email, password: "Wrong@123" }),
-    (err) => err.statusCode === 404 && err.message === "Invalid email or password",
+    (err) => err.statusCode === 401 && err.message === "Invalid email or password",
   );
 
   findOneResult = null;
   await assert.rejects(
     as.login({ email: "ghost@example.com", password: validSignup.password }),
-    (err) => err.statusCode === 404 && err.message === "Invalid email or password",
+    (err) => err.statusCode === 401 && err.message === "Invalid email or password",
   );
 });
 

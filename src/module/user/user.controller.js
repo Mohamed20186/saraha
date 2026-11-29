@@ -90,17 +90,18 @@ userController.get(
 
 userController.post(
   "/image",
+  authenticate({ tokenType: TokenType.accessTokenType }),
   multerMiddleware({storageFolder:"users" , types : fileTypes.images}).single("image"),
   processFile(fileTypes.images),
   async (req, res, next) => {
-    console.log({
-      file: req.file,
-      files : req.files
-    });
     response({
       res,
-      data: req.file,
-      message: "user updated in",
+      data: {
+        filename: req.file?.filename,
+        mimetype: req.file?.mimetype,
+        size: req.file?.size,
+      },
+      message: "Image uploaded successfully",
     });
   },
 );

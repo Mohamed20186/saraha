@@ -163,7 +163,7 @@ export const resendOtp = async ({ email }) => {
 export const login = async (data) => {
     let userExists = await userRepo.findOne({filter: {email : normalizeEmail(data.email)}})
   if (!userExists) {
-    throw exceptions.notFound("Invalid email or password");
+    throw exceptions.unauthorized("Invalid email or password");
   }
   const plainTextPass = await security.comparePassword({
     plainText: data.password,
@@ -171,7 +171,7 @@ export const login = async (data) => {
     lib: hashEnum.argon
   });
   if (!plainTextPass) {
-    throw exceptions.notFound("Invalid email or password");
+    throw exceptions.unauthorized("Invalid email or password");
   }
   if (!userExists.isVerified) {
     throw exceptions.forbidden(

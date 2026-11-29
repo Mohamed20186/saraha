@@ -1,5 +1,4 @@
-/.env.production
+/.env*
+!/.env.example
 /node_modules
-/google.auth.json
-/ts.js
-/uploads
+/uploades

@@ -85,7 +85,10 @@ authController.post(
 
 authController.post(
   "/rotate-token",
-  authenticate({ tokenType: TokenType.refreshTokenType }),
+  authenticate({
+    tokenType: TokenType.refreshTokenType,
+    allowedSchemes: [AUTH_ENUM.BEARER],
+  }),
   async (req, res, next) => {
     try {
       let user = await as.rotateToken(req.token);

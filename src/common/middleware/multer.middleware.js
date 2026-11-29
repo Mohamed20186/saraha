@@ -40,13 +40,7 @@ export const multerMiddleware = ({
 
   const fileFilter = (req, file, cb) => {
     if (!types.includes(file.mimetype)) {
-<<<<<<< HEAD
-      const err = new Error("Not allowed file types");
-      err.statusCode = 400;
-      return cb(err);
-=======
       return cb(exceptions.badRequest("Not allowed file types"));
->>>>>>> bd35b453a0c74e5a47d09e88a10b01e4600ef4c8
     }
 
     return cb(null, true);

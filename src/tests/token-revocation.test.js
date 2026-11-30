@@ -108,6 +108,13 @@ test('Bearer-only middleware rejects Basic before querying credentials', async (
   await authenticate({ tokenType: TokenType.refreshTokenType, allowedSchemes: [AUTH_ENUM.BEARER] })(req, res, () => assert.fail('must reject Basic'));
   assert.equal(status, 401); assert.equal(queried, false);
 });
+test('authenticate rejects Basic by default, without querying users', async () => {
+  let queried = false; userRepo.findOne = async () => { queried = true; return null; };
+  const req = { headers: { authorization: `Basic ${Buffer.from('test:password').toString('base64')}` } };
+  let status; const res = { status(n) { status = n; return this; }, json() {} };
+  await authenticate({ tokenType: TokenType.accessTokenType })(req, res, () => assert.fail('must reject Basic'));
+  assert.equal(status, 401); assert.equal(queried, false);
+});
 test('admin authorization still permits admin and denies normal users', () => {
   for (const [role, expected] of [[ROLE.ADMIN, 200], [ROLE.USER, 403]]) {
     let status = 200; let passed = false;

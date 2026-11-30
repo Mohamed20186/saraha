@@ -73,7 +73,10 @@ export const signup = async (data) => {
     projection: { email: 1 },
   });
 
-  if (userExists) {
+  // Only a verified account blocks the email. An unverified one is a pending
+  // registration nobody proved they own, so a new signup replaces it. This
+  // stops someone from locking out an email address they do not control.
+  if (userExists?.isVerified) {
     throw exceptions.conflict("user already exists");
   }
 
@@ -93,6 +96,19 @@ export const signup = async (data) => {
   });
 
   try {
+    if (userExists) {
+      const { email, ...rest } = data;
+      const update = { $set: rest, $inc: { tokenVersion: 1 } };
+      if (rest.phone === undefined) update.$unset = { phone: 1 };
+      const replaced = await userRepo.updateOne({
+        filter: { _id: userExists._id, isVerified: false },
+        data: update,
+      });
+      if (!replaced) {
+        throw exceptions.conflict("user already exists");
+      }
+      return replaced;
+    }
     const user = await userRepo.create({ data });
     return user;
   } catch (error) {

@@ -17,7 +17,7 @@ export function Logo() {
 export default function Layout({ children }) {
   const { t, lang, setLang, dark, setDark, user, setUser } = useApp()
   const nav = useNavigate()
-  const logout = async () => { await api.logout(); setUser(null); nav('/') }
+  const logout = async (everywhere = false) => { await api.logout(everywhere); setUser(null); nav('/') }
   const link = ({ isActive }) => `btn-ghost !px-3 ${isActive ? '!bg-brand-50 !text-brand-700 dark:!bg-slate-800 dark:!text-brand-200' : ''}`
   return (
     <div className="min-h-screen">
@@ -31,7 +31,7 @@ export default function Layout({ children }) {
             </>}
             <button className="btn-ghost !px-3" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} title="Language"><Languages size={16} /><span className="hidden sm:inline">{t('lang')}</span></button>
             <button className="btn-ghost !px-3" onClick={() => setDark(!dark)} title={t('dark')}><AnimatePresence mode="wait" initial={false}><motion.span key={String(dark)} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: .15 }} className="inline-flex">{dark ? <Sun size={16} /> : <Moon size={16} />}</motion.span></AnimatePresence></button>
-            {user ? <button className="btn-ghost !px-3" onClick={logout}><LogOut size={16} /><span className="hidden sm:inline">{t('logout')}</span></button>
+            {user ? <button className="btn-ghost !px-3" onClick={() => logout(false)}><LogOut size={16} /><span className="hidden sm:inline">{t('logout')}</span></button>
               : <><Link to="/login" className="btn-ghost">{t('login')}</Link><Link to="/signup" className="btn-primary hidden sm:inline-flex">{t('signup')}</Link></>}
           </nav>
         </div>

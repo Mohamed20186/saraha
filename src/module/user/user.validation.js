@@ -32,3 +32,13 @@ export const updateProfileSchema = (t) =>
   z.object({
     body: updateProfileBodySchema(t),
   });
+
+export const deleteAccountSchema = (t) => {
+  const fields = gf(t);
+
+  return z.object({
+    body: z.strictObject({
+      password: fields.password,
+    }),
+  });
+};

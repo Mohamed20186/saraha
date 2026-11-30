@@ -6,7 +6,8 @@ import { TokenType } from "../../common/enums/tokenType.enum.js";
 import { authorize } from "../../common/middleware/authorization.middleware.js";
 import { ROLE } from "../../common/enums/role.enum.js";
 import { validation } from "../../common/middleware/validation.middleware.js";
-import { userProfileSchema, updateProfileSchema } from "./user.validation.js";
+import { userProfileSchema, updateProfileSchema, deleteAccountSchema } from "./user.validation.js";
+import { removeUploadedFiles } from "../message/message.services.js";
 import { fileTypes, multerMiddleware, processFile } from "../../common/middleware/multer.middleware.js";
 
 export const userController = Router();
@@ -99,13 +100,41 @@ userController.post(
     try {
       const image = `/uploads/users/${req.file.filename}`;
 
-      await us.updateUser(req.auth.sub, { image });
+      try {
+        await us.updateImage(req.auth.sub, image);
+      } catch (error) {
+        // the new file is not attached to any user, do not keep it
+        await removeUploadedFiles([image]);
+        throw error;
+      }
 
       response({
         res,
         data: { image },
         statusCode: 200,
         message: "Profile image uploaded successfully",
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+userController.delete(
+  "/",
+  authenticate({ tokenType: TokenType.accessTokenType }),
+  validation(deleteAccountSchema),
+  async (req, res, next) => {
+    try {
+      await us.deleteAccount({
+        userId: req.auth.sub,
+        password: req.validate.body.password,
+      });
+
+      response({
+        res,
+        data: null,
+        statusCode: 200,
+        message: req.t("user.delete.success"),
       });
     } catch (error) {
       next(error);

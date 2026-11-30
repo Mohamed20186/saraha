@@ -11,6 +11,7 @@ import {
   resendOtpSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
+  changePasswordSchema,
 } from "./auth.validation.js";
 import { validation } from "../../common/middleware/index.js";
 import { AUTH_ENUM } from "../../common/index.js";
@@ -116,6 +117,8 @@ authController.post(
       await as.logout({
         userId: req.auth.sub,
         logoutType: req.validate.body.logoutType,
+        jti: req.auth.jti,
+        exp: req.auth.exp,
       });
 
       return response({
@@ -159,6 +162,29 @@ authController.post(
         data: null,
         statusCode: 200,
         message: req.t("auth.resetPassword.success"),
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+authController.post(
+  "/change-password",
+  authenticate({ tokenType: TokenType.accessTokenType }),
+  validation(changePasswordSchema),
+  async (req, res, next) => {
+    try {
+      const tokens = await as.changePassword({
+        userId: req.auth.sub,
+        oldPassword: req.validate.body.oldPassword,
+        password: req.validate.body.password,
+      });
+      response({
+        res,
+        data: tokens,
+        statusCode: 200,
+        message: req.t("auth.changePassword.success"),
       });
     } catch (error) {
       next(error);

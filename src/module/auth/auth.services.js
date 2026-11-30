@@ -253,7 +253,7 @@ export const rotateToken = async (refreshToken) => {
   return tokens;
 };
 
-export const logout = async ({ userId, logoutType }) => {
+export const logout = async ({ userId, logoutType, jti, exp }) => {
   switch (logoutType) {
     case logoutEnum.ALL: {
       await incrementTokenVersion({
@@ -264,7 +264,15 @@ export const logout = async ({ userId, logoutType }) => {
     }
 
     case logoutEnum.DEVICE: {
-      throw exceptions.badRequest("Device logout is not supported yet; use logoutType ALL");
+      // Only this device: revoke the refresh token that was sent. Other
+      // devices keep working. The access token expires on its own.
+      if (!jti || !Number.isInteger(exp)) {
+        throw exceptions.badRequest("Invalid refresh token payload");
+      }
+
+      await revokeToken({ jti, exp });
+
+      return true;
     }
 
     default:
@@ -384,4 +392,64 @@ export const resetPassword = async ({ email, otp, password }) => {
   }
 
   return true;
+};
+
+
+// ---------- Change password (logged in) ----------
+export const changePassword = async ({ userId, oldPassword, password }) => {
+  const user = await userRepo.findById({ id: userId });
+
+  if (!user) {
+    throw exceptions.notFound("User not found");
+  }
+
+  const oldMatches = await security.comparePassword({
+    plainText: oldPassword,
+    hashedPassword: user.password,
+    lib: hashEnum.argon,
+  });
+  if (!oldMatches) {
+    throw exceptions.badRequest("Current password is incorrect");
+  }
+
+  if (oldPassword === password) {
+    throw exceptions.badRequest(
+      "New password must be different from the current password",
+    );
+  }
+
+  const newPasswordHash = await security.hashPassword({
+    plainText: password,
+    lib: hashEnum.argon,
+  });
+
+  const nextTokenVersion = (user.tokenVersion ?? 0) + 1;
+
+  // Also bumps tokenVersion, so every old token (all devices) stops working.
+  const changed = await resetUserPassword({
+    id: user._id,
+    oldPasswordHash: user.password,
+    newPasswordHash,
+  });
+  if (!changed) {
+    throw exceptions.conflict("Password was changed meanwhile. Try again.");
+  }
+
+  // Fresh tokens for this device so the user stays logged in here.
+  return createToken({
+    payload: {
+      tokenVersion: nextTokenVersion,
+    },
+    role: user.role,
+    accessOptions: {
+      subject: user.id,
+      issuer: `${user.role}`,
+      audience: [user.role],
+    },
+    refreshOptions: {
+      subject: user.id,
+      issuer: `${user.role}`,
+      audience: [user.role],
+    },
+  });
 };

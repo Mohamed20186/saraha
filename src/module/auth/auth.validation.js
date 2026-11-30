@@ -157,3 +157,28 @@ export const resetPasswordSchema = (t) =>
   z.object({
     body: resetPasswordBodySchema(t),
   });
+
+export const changePasswordBodySchema = (t) => {
+  const fields = gf(t);
+
+  return z
+    .strictObject({
+      oldPassword: fields.password,
+      password: fields.strongPassword,
+      confirmPassword: fields.password,
+    })
+    .superRefine((data, ctx) => {
+      if (data.password !== data.confirmPassword) {
+        ctx.addIssue({
+          code: "custom",
+          message: t("validation.passwordMismatch"),
+          path: ["confirmPassword"],
+        });
+      }
+    });
+};
+
+export const changePasswordSchema = (t) =>
+  z.object({
+    body: changePasswordBodySchema(t),
+  });

@@ -81,6 +81,10 @@ The checked-in `.env.example` is incomplete: add `REDIS_URI`, `EMAIL_USER`, and 
 | `REFRESH_EXPIRES_IN` | Refresh-token lifetime in seconds, e.g. `604800` |
 | `EMAIL_USER` | Gmail SMTP sender address |
 | `EMAIL_PASS` | SMTP credential for that Gmail account, such as an app password |
+| `RATE_LIMIT_GENERAL` | Max requests per IP per 15 minutes for the whole API. Default `100` |
+| `RATE_LIMIT_AUTH` | Same, for `/auth`. Default `10` |
+| `RATE_LIMIT_MESSAGE` | Same, for `POST /message/:userId`. Default `10` |
+| `RATE_LIMIT_DELETE_ACCOUNT` | Same, for `DELETE /user`. Default `10` |
 
 Use a separate, strong random value for each JWT secret. Never commit real credentials or environment files. Keep `ENC_KEY` safe: changing it prevents decrypting phone numbers stored with the old key.
 
@@ -228,6 +232,6 @@ src/
 
 - MongoDB and Redis are needed for normal startup. Startup also synchronizes Mongoose indexes.
 - SMTP verification failure logs a warning and does not stop the server. Signup and resend still require successful email sending.
-- OTP cooldowns and attempt limits are not a general API rate limiter. The app does not currently configure general request rate limiting or Helmet.
+- Helmet and per-IP rate limiting (15-minute window) are enabled. Limits come from the `RATE_LIMIT_*` variables; the defaults are the production values, and `.env.development` sets them to `1000` so testing does not hit 429.
 - Uploaded files are stored on local disk under `uploads/` and served from `/uploads`. Nothing is uploaded to external storage, so a deployed instance with an ephemeral disk loses them.
-- There is no rate limiting on the public message route yet, and no Google sign-in API route.
+- There is no Google sign-in API route.

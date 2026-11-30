@@ -53,6 +53,14 @@
         },
         "resetPassword": {
             "success": "تم تغيير كلمة المرور بنجاح، سجّل الدخول من جديد"
+        },
+        "changePassword": {
+            "success": "تم تغيير كلمة المرور بنجاح"
+        }
+    },
+    "user": {
+        "delete": {
+            "success": "تم حذف الحساب بنجاح"
         }
     },
     "message": {

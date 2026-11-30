@@ -23,7 +23,8 @@ export default {
     REFRESH_EXPIRES_IN: Number(process.env.REFRESH_EXPIRES_IN),
     REDIS_URI : process.env.REDIS_URI,
     EMAIL_PASS : process.env.EMAIL_PASS,
-    EMAIL_USER : process.env.EMAIL_USER
+    EMAIL_USER : process.env.EMAIL_USER,
+    ORIGIN : (process.env.ORIGIN || "").split(",").map((o) => o.trim()).filter(Boolean)
 
 }
 

@@ -94,9 +94,18 @@ test('logout ALL invalidates old access and refresh tokens', async () => {
   assert.equal((await auth(original.refreshToken, { tokenType: TokenType.refreshTokenType })).status, 401);
   assert.equal((await auth(pair(ROLE.ADMIN, 1).accessToken)).next, true);
 });
-test('DEVICE logout returns an explicit client error and does not revoke all sessions', async () => {
-  await assert.rejects(logout({ userId, logoutType: logoutEnum.DEVICE }), error => error.statusCode === 400);
+test('DEVICE logout revokes only the sent refresh token and keeps other sessions', async () => {
+  const mine = pair(); const other = pair();
+  const decoded = verifyToken({ token: mine.refreshToken, tokenType: TokenType.refreshTokenType });
+  await logout({ userId, logoutType: logoutEnum.DEVICE, jti: decoded.jti, exp: decoded.exp });
   assert.equal(user.tokenVersion, 0);
+  assert.equal(await isTokenRevoked({ jti: decoded.jti }), true);
+  await assert.rejects(rotateToken(mine.refreshToken), error => error.statusCode === 401);
+  assert.equal((await auth(other.accessToken)).next, true);
+  assert.ok(await rotateToken(other.refreshToken));
+});
+test('DEVICE logout without a token id is a client error', async () => {
+  await assert.rejects(logout({ userId, logoutType: logoutEnum.DEVICE }), error => error.statusCode === 400);
 });
 test('invalid logout mode is a client error', async () => {
   await assert.rejects(logout({ userId, logoutType: 99 }), error => error.statusCode === 400);
@@ -146,8 +155,11 @@ test('HTTP logout ALL returns a translated success and old tokens fail authentic
   assert.equal(result.status, 200); assert.equal(result.body.message, 'Logged out successfully');
   assert.equal((await auth(original.accessToken)).status, 401);
 });
-test('HTTP DEVICE logout is 400, and invalid input is rejected by validation', async () => {
-  assert.equal((await request('/auth/logout', pair().refreshToken, { logoutType: logoutEnum.DEVICE })).status, 400);
+test('HTTP DEVICE logout works once, other sessions stay valid, invalid input is rejected', async () => {
+  const mine = pair(); const other = pair();
+  assert.equal((await request('/auth/logout', mine.refreshToken, { logoutType: logoutEnum.DEVICE })).status, 200);
+  assert.equal((await request('/auth/logout', mine.refreshToken, { logoutType: logoutEnum.DEVICE })).status, 401);
+  assert.equal((await auth(other.accessToken)).next, true);
   const invalid = await request('/auth/logout', pair().refreshToken, { logoutType: 99 });
   assert.equal(invalid.status, 400);
   assert.equal(invalid.body.errors[0].message, 'Invalid logout type');

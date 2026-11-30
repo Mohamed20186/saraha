@@ -31,7 +31,11 @@ const validateCreateMessage = (req, res, next) => {
   });
 };
 
-export const messageController = Router();
+export const messageController = Router({
+  caseSensitive : true , 
+  strict : true,
+  mergeParams : true
+});
 
 // Public: anyone with the link can send an anonymous message. The body never
 // carries senderId, so a message cannot be attributed to someone else.

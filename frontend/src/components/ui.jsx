@@ -33,14 +33,29 @@ export function Submit({ loading, children, ...p }) {
 }
 export function AuthCard({ title, subtitle, children, footer }) {
   return (
-    <div className="mx-auto mt-6 max-w-md animate-pop">
-      <div className="card !p-8">
+    <motion.div
+      initial={{ opacity: 0, y: 22, scale: .98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: .45, ease: [0.22, 1, 0.36, 1] }}
+      className="mx-auto mt-6 max-w-md"
+    >
+      <div className="card-glow card relative !p-8">
+        {/* gradient top accent */}
+        <div className="absolute inset-x-8 top-0 h-1 rounded-b-full bg-gradient-to-r from-brand-500 via-fuchsia-500 to-pink-500" />
+        <motion.div
+          initial={{ scale: 0, rotate: -30 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ type: 'spring', stiffness: 300, damping: 15, delay: .1 }}
+          className="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-brand-600 to-fuchsia-600 text-lg font-extrabold text-white shadow-lg shadow-brand-600/30"
+        >ص</motion.div>
         <h1 className="text-2xl font-extrabold">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
         <div className="mt-6 space-y-4">{children}</div>
       </div>
-      {footer && <p className="mt-4 text-center text-sm text-slate-500">{footer}</p>}
-    </div>
+      {footer && (
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .3 }} className="mt-4 text-center text-sm text-slate-500">{footer}</motion.p>
+      )}
+    </motion.div>
   )
 }
 export function ErrorBox({ children }) {
@@ -57,7 +72,17 @@ export function timeAgo(ts, t) {
 export function Avatar({ user, size = 80 }) {
   const src = imageUrl(user?.image)
   const initial = (user?.firstName || '?')[0]
-  return src
-    ? <img src={src} alt="" style={{ width: size, height: size }} className="rounded-full object-cover" />
-    : <div style={{ width: size, height: size, fontSize: size / 2.4 }} className="grid place-items-center rounded-full bg-gradient-to-br from-brand-600 to-fuchsia-600 font-extrabold text-white">{initial}</div>
+  const wrap = { width: size, height: size }
+  return (
+    <motion.span
+      whileHover={{ scale: 1.06 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 15 }}
+      className="inline-block rounded-full ring-2 ring-brand-500/20"
+      style={wrap}
+    >
+      {src
+        ? <img src={src} alt="" style={wrap} className="rounded-full object-cover" />
+        : <div style={{ ...wrap, fontSize: size / 2.4 }} className="grid place-items-center rounded-full bg-gradient-to-br from-brand-600 to-fuchsia-600 font-extrabold text-white">{initial}</div>}
+    </motion.span>
+  )
 }

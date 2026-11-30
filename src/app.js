@@ -22,8 +22,6 @@ app.use(cors({
   },
 }));
 
-// uploaded images: allow other origins (the frontend) to display them,
-// and keep them out of the rate limit
 app.use(
   "/uploads",
   (req, res, next) => {

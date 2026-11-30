@@ -53,6 +53,14 @@
         },
         "resetPassword": {
             "success": "Password reset successfully. Please log in again"
+        },
+        "changePassword": {
+            "success": "Password changed successfully"
+        }
+    },
+    "user": {
+        "delete": {
+            "success": "Account deleted successfully"
         }
     },
     "message": {

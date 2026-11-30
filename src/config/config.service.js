@@ -8,6 +8,11 @@ dotenv.config({
 })
 
 
+const limitFromEnv = (name, fallback) => {
+    const n = Number(process.env[name]);
+    return Number.isInteger(n) && n > 0 ? n : fallback;
+};
+
 export default {
     port: Number(process.env.PORT || 3000),
     db_url: process.env.DB_URL,
@@ -24,6 +29,10 @@ export default {
     REDIS_URI : process.env.REDIS_URI,
     EMAIL_PASS : process.env.EMAIL_PASS,
     EMAIL_USER : process.env.EMAIL_USER,
+    RATE_LIMIT_GENERAL: limitFromEnv("RATE_LIMIT_GENERAL", 100),
+    RATE_LIMIT_AUTH: limitFromEnv("RATE_LIMIT_AUTH", 10),
+    RATE_LIMIT_MESSAGE: limitFromEnv("RATE_LIMIT_MESSAGE", 10),
+    RATE_LIMIT_DELETE_ACCOUNT: limitFromEnv("RATE_LIMIT_DELETE_ACCOUNT", 10),
     ORIGIN : (process.env.ORIGIN || "").split(",").map((o) => o.trim()).filter(Boolean)
 
 }

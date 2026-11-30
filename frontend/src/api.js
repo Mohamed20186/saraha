@@ -65,10 +65,20 @@ export const api = {
     tokens.set(await raw('/auth/login', { method: 'POST', body: { email, password } }))
     return api.me()
   },
-  async logout() {
-    // The backend only supports logoutType 1 (all devices) for now.
-    try { const t = tokens.get(); if (t?.refreshToken) await raw('/auth/logout', { method: 'POST', token: t.refreshToken, body: { logoutType: 1 } }) }
+  // everywhere=false -> logoutType 0 (this device only); true -> logoutType 1 (all devices).
+  async logout(everywhere = false) {
+    try { const t = tokens.get(); if (t?.refreshToken) await raw('/auth/logout', { method: 'POST', token: t.refreshToken, body: { logoutType: everywhere ? 1 : 0 } }) }
     catch { /* ignore: local session is cleared anyway */ }
+    tokens.clear()
+  },
+  // Other devices are logged out; the backend returns fresh tokens for this one.
+  async changePassword({ oldPassword, password, confirmPassword }) {
+    const n = await authed('/auth/change-password', { method: 'POST', body: { oldPassword, password, confirmPassword } })
+    if (n?.accessToken) tokens.set(n)
+  },
+  // Permanent. Deletes the account and its received messages.
+  async deleteAccount(password) {
+    await authed('/user', { method: 'DELETE', body: { password } })
     tokens.clear()
   },
   // Google sign-in: the backend must verify the Google id_token (see BACKEND_GOOGLE.md).

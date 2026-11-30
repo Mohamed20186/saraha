@@ -39,7 +39,9 @@ export function Providers({ children }) {
     if (e?.status >= 500) return d.errServer
     if (e?.status === 400 && e.errors?.length) return e.errors.map((x) => x.message).filter(Boolean).slice(0, 2).join(' · ') || d.errValidation
     const hit = map.find(([k]) => m.toLowerCase().includes(k.toLowerCase()))
-    return hit ? d[hit[1]] : d.errGeneric
+    if (hit) return d[hit[1]]
+    if (e?.status === 400 && m) return m // backend message (already in the request language)
+    return d.errGeneric
   }, [lang])
 
   const value = { te, t, lang, setLang, dark, setDark, user, setUser, ready, notify }

@@ -41,12 +41,14 @@ const limiterOptions = {
 const generalLimiter = rateLimit({ ...limiterOptions, limit: 100 });
 const authLimiter = rateLimit({ ...limiterOptions, limit: 10 });
 const messageLimiter = rateLimit({ ...limiterOptions, limit: 10 });
+const deleteAccountLimiter = rateLimit({ ...limiterOptions, limit: 10 });
 
 app.use(generalLimiter);
 app.use(i18nMiddleware);
 
 app.use("/auth", authLimiter);
 app.post("/message/:userId", messageLimiter);
+app.delete("/user", deleteAccountLimiter);
 
 app.use("/auth",authController)
 app.use("/user",userController)

@@ -1,6 +1,12 @@
-# Saraha API
+# Saraha API (صراحة)
 
-A Node.js REST API for account authentication, email verification, and user profiles. Built with Express, MongoDB, and Redis.
+Saraha is an anonymous-messaging app: anyone with your public link can send you a message without revealing who they are. This repository is its backend REST API, built with Node.js, Express, MongoDB, and Redis.
+
+![Node.js](https://img.shields.io/badge/Node.js-%3E%3D%2020-339933?logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-DC382D?logo=redis&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-65%20passing-brightgreen)
 
 > This repository implements auth, user profile, and anonymous messaging features.
 
@@ -22,6 +28,14 @@ A Node.js REST API for account authentication, email verification, and user prof
 - Sending a code starts a 60-second per-email cooldown, including the initial signup email.
 - Redis Lua scripts handle code storage, verification, and failure cleanup atomically.
 - Login and all authenticated routes require a verified account. This also applies to existing accounts and previously issued tokens when running this version.
+
+## Security highlights
+
+- Passwords hashed with Argon2; email verification codes stored in Redis as SHA-256 hashes, with attempt limits and resend cooldowns.
+- Refresh-token rotation: every rotation revokes the previous token, and logout invalidates all sessions by incrementing the account's token version.
+- Helmet and per-IP rate limiting, with separate limits for auth routes and the public message route.
+- Optional phone numbers encrypted at rest with AES-256-GCM.
+- Request validation with zod, with Arabic and English error messages.
 
 ## Requirements
 
@@ -197,6 +211,14 @@ Successful auth/profile responses use this shape:
 ```
 
 `data` contains the result where applicable. Add `Accept-Language: ar` or `Accept-Language: en` to select supported translations.
+
+## Frontend
+
+A React + Vite frontend (Arabic/English, dark mode) lives on the `frontend` branch: [saraha/tree/frontend/frontend](https://github.com/Mohamed20186/saraha/tree/frontend/frontend).
+
+## Status and what's next
+
+Built and tested locally; not yet deployed. Known limitations: uploaded files are stored on local disk and will not persist on hosts with ephemeral storage, and CORS is not configured yet. Planned: deployment, persistent file storage, and Google sign-in.
 
 ## Tests
 

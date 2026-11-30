@@ -32,6 +32,26 @@ export const discardUploads = async (files = []) => {
   await removeFiles((files ?? []).map((file) => file?.path));
 };
 
+// Delete files by their public path (for example /uploads/users/x.jpg).
+// Paths outside /uploads are ignored.
+export const removeUploadedFiles = async (publicPaths = []) => {
+  await removeFiles((publicPaths ?? []).map(resolveUploadPath));
+};
+
+// Used when an account is deleted: remove every message the user received,
+// together with the attachment files.
+export const deleteMessagesOfUser = async (userId) => {
+  const messages = await messageRepo.find({
+    filter: { receiverId: userId },
+    projection: { attachments: 1 },
+    options: { lean: true },
+  });
+
+  await messageRepo.deleteMany({ filter: { receiverId: userId } });
+
+  await removeUploadedFiles(messages.flatMap((message) => message.attachments ?? []));
+};
+
 const toMessageView = (message) => ({
   id: String(message._id),
   content: message.content ?? "",

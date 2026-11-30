@@ -27,6 +27,8 @@ let findOneResult = null;
 let findByIdResult = null;
 let lastFindByIdArgs = null;
 let lastMail = null;
+let lastUpdate = null;
+let updateResult = undefined;
 let mailCount = 0;
 
 const resetState = () => {
@@ -38,6 +40,8 @@ const resetState = () => {
   findByIdResult = null;
   lastFindByIdArgs = null;
   lastMail = null;
+  lastUpdate = null;
+  updateResult = undefined;
   mailCount = 0;
 };
 
@@ -64,6 +68,11 @@ mock.module("../repo/user.repo.js", {
       findById: async (args) => {
         lastFindByIdArgs = args;
         return findByIdResult;
+      },
+      updateOne: async (args) => {
+        calls.push("update");
+        lastUpdate = args;
+        return updateResult === undefined ? makeFakeDoc({ ...args.data.$set, email: args.filter.email }) : updateResult;
       },
       create: async ({ data }) => {
         calls.push("create");
@@ -213,13 +222,39 @@ test("signup with phone stores it encrypted", async () => {
 
 test("signup fails fast when the email already exists", async () => {
   resetState();
-  findOneResult = makeFakeDoc({ email: validSignup.email });
+  findOneResult = makeFakeDoc({ email: validSignup.email, isVerified: true });
 
   await assert.rejects(
     as.signup({ ...validSignup }),
     (err) => err.statusCode === 409,
   );
   assert.deepEqual(calls, []);
+});
+
+test("signup over an unverified account replaces it and mails the owner a new code", async () => {
+  resetState();
+  findOneResult = makeFakeDoc({ email: validSignup.email, isVerified: false });
+
+  await as.signup({ ...validSignup, firstName: "Real" });
+
+  assert.deepEqual(calls, ["otp:store", "mail", "update"]);
+  assert.equal(lastUpdate.filter.isVerified, false);
+  assert.equal(lastUpdate.data.$set.firstName, "Real");
+  assert.equal(lastUpdate.data.$set.email, undefined);
+  assert.deepEqual(lastUpdate.data.$inc, { tokenVersion: 1 });
+  assert.ok(lastUpdate.data.$set.password.startsWith("$argon2"));
+  assert.equal(lastMail.to, validSignup.email);
+});
+
+test("signup over an account verified in the meantime fails with 409", async () => {
+  resetState();
+  findOneResult = makeFakeDoc({ email: validSignup.email, isVerified: false });
+  updateResult = null;
+
+  await assert.rejects(
+    as.signup({ ...validSignup }),
+    (err) => err.statusCode === 409,
+  );
 });
 
 test("signup maps a lost insert race (duplicate key) to 409 and releases its keys", async () => {

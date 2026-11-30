@@ -38,10 +38,10 @@ const limiterOptions = {
   standardHeaders: "draft-8",
   legacyHeaders: false,
 };
-const generalLimiter = rateLimit({ ...limiterOptions, limit: 100 });
-const authLimiter = rateLimit({ ...limiterOptions, limit: 10 });
-const messageLimiter = rateLimit({ ...limiterOptions, limit: 10 });
-const deleteAccountLimiter = rateLimit({ ...limiterOptions, limit: 10 });
+const generalLimiter = rateLimit({ ...limiterOptions, limit: config.RATE_LIMIT_GENERAL });
+const authLimiter = rateLimit({ ...limiterOptions, limit: config.RATE_LIMIT_AUTH });
+const messageLimiter = rateLimit({ ...limiterOptions, limit: config.RATE_LIMIT_MESSAGE });
+const deleteAccountLimiter = rateLimit({ ...limiterOptions, limit: config.RATE_LIMIT_DELETE_ACCOUNT });
 
 app.use(generalLimiter);
 app.use(i18nMiddleware);

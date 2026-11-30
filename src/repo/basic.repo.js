@@ -173,6 +173,11 @@ export default (model) => {
   };
 
 
+  const deleteMany = async ({ filter = {} }) => {
+    return await model.deleteMany(filter);
+  };
+
+
   // ==================== COUNT ====================
 
   const count = async ({ filter = {} }) => {
@@ -213,6 +218,7 @@ export default (model) => {
     updateOne,
     deleteById,
     deleteOne,
+    deleteMany,
     count,
     bulk,
     bulkWrite,

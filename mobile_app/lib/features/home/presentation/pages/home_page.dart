@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/di/injection.dart';
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../messages/presentation/cubit/inbox_cubit.dart';
+import '../../../messages/presentation/pages/inbox_page.dart';
+import '../../../profile/presentation/cubit/profile_cubit.dart';
+import '../../../profile/presentation/pages/settings_page.dart';
+
+/// Shell after login: two tabs (inbox, settings).
+/// The cubits are created here, ABOVE the tabs, so both tabs share the same
+/// ProfileCubit and each tab keeps its state when you switch.
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => sl<ProfileCubit>()..load()),
+        BlocProvider(create: (_) => sl<InboxCubit>()..load()),
+      ],
+      child: Scaffold(
+        body: SafeArea(
+          child: IndexedStack(
+            index: _index,
+            children: const [InboxPage(), SettingsPage()],
+          ),
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.inbox_outlined),
+              selectedIcon: const Icon(Icons.inbox),
+              label: context.tr('inbox'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.settings_outlined),
+              selectedIcon: const Icon(Icons.settings),
+              label: context.tr('settings'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -9,6 +9,7 @@ import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/messages/presentation/pages/send_message_page.dart';
+import '../animations/page_transitions.dart';
 import '../widgets/splash_page.dart';
 
 /// Route paths in one place. Add yours here.
@@ -51,21 +52,37 @@ GoRouter createRouter(SessionCubit session) {
       }
     },
     routes: [
-      GoRoute(path: Routes.splash, builder: (_, __) => const SplashPage()),
-      GoRoute(path: Routes.login, builder: (_, __) => const LoginPage()),
-      GoRoute(path: Routes.signup, builder: (_, __) => const SignupPage()),
+      GoRoute(
+        path: Routes.splash,
+        pageBuilder: (_, s) => fadeSlidePage(s, const SplashPage()),
+      ),
+      GoRoute(
+        path: Routes.login,
+        pageBuilder: (_, s) => fadeSlidePage(s, const LoginPage()),
+      ),
+      GoRoute(
+        path: Routes.signup,
+        pageBuilder: (_, s) => fadeSlidePage(s, const SignupPage()),
+      ),
       GoRoute(
         path: Routes.confirmEmail,
         // The email travels as a query parameter: /confirm-email?email=a@b.com
-        builder: (_, state) =>
-            ConfirmEmailPage(email: state.uri.queryParameters['email'] ?? ''),
+        pageBuilder: (_, state) => fadeSlidePage(
+          state,
+          ConfirmEmailPage(email: state.uri.queryParameters['email'] ?? ''),
+        ),
       ),
       GoRoute(
         path: '${Routes.sendPrefix}:userId',
-        builder: (_, state) =>
-            SendMessagePage(userId: state.pathParameters['userId']!),
+        pageBuilder: (_, state) => fadeSlidePage(
+          state,
+          SendMessagePage(userId: state.pathParameters['userId']!),
+        ),
       ),
-      GoRoute(path: Routes.home, builder: (_, __) => const HomePage()),
+      GoRoute(
+        path: Routes.home,
+        pageBuilder: (_, s) => fadeSlidePage(s, const HomePage()),
+      ),
     ],
   );
 }

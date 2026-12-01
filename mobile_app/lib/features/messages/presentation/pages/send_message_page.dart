@@ -7,6 +7,7 @@ import '../../../../core/entities/upload_file.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/widgets/file_picker.dart';
+import '../../../../core/animations/pop_in.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/ambient_background.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -133,14 +134,18 @@ class _SendViewState extends State<_SendView> {
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: AppCard(
+              enterDelay: Duration.zero,
+              enterScale: 0.9,
               color: AppColors.emerald50,
               borderColor: AppColors.emerald700.withValues(alpha: 0.2),
               padding: const EdgeInsets.all(28),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.check_circle,
-                      size: 48, color: AppColors.emerald700),
+                  const PopIn(
+                    child: Icon(Icons.check_circle,
+                        size: 56, color: AppColors.emerald700),
+                  ),
                   const SizedBox(height: 12),
                   Text(
                     context.tr('sent_ok'),
@@ -174,16 +179,22 @@ class _SendViewState extends State<_SendView> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
               child: AppCard(
+                enterDelay: Duration.zero,
+                enterScale: 0.97,
                 padding: const EdgeInsets.all(28),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Center(
+                      child: PopIn(
                         child: UserAvatar(
-                            name: name,
-                            image: state.recipient?.image,
-                            size: 84)),
+                          name: name,
+                          image: state.recipient?.image,
+                          size: 84,
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     Text(
                       name,

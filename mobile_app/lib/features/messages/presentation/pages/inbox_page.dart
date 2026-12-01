@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/animations/animated_gradient.dart';
+import '../../../../core/animations/fade_slide_in.dart';
+import '../../../../core/animations/floating.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/language_button.dart';
@@ -21,7 +24,7 @@ class InboxPage extends StatelessWidget {
         MessageFilter.starred => c.tr('filter_starred'),
       };
 
-  Future<void> _confirmDelete(BuildContext context, Message m) async {
+  Future<bool> _confirmDelete(BuildContext context) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -38,7 +41,7 @@ class InboxPage extends StatelessWidget {
         ],
       ),
     );
-    if (ok == true && context.mounted) context.read<InboxCubit>().delete(m);
+    return ok == true;
   }
 
   @override
@@ -112,8 +115,10 @@ class InboxPage extends StatelessWidget {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.inbox,
-                                size: 42, color: AppColors.brand400),
+                            const Floating(
+                              child: Icon(Icons.inbox,
+                                  size: 42, color: AppColors.brand400),
+                            ),
                             const SizedBox(height: 12),
                             Text(
                               context.tr('no_messages'),
@@ -127,12 +132,15 @@ class InboxPage extends StatelessWidget {
                       onRefresh: cubit.load,
                       child: ListView(
                         children: [
-                          for (final m in state.items)
+                          for (final (i, m) in state.items.indexed)
                             MessageTile(
+                              key: ValueKey(m.id),
+                              index: i,
                               message: m,
                               onTap: () => cubit.markRead(m),
                               onStar: () => cubit.toggleStar(m),
-                              onDelete: () => _confirmDelete(context, m),
+                              confirmDelete: () => _confirmDelete(context),
+                              onDeleted: () => cubit.delete(m),
                             ),
                           if (state.hasNextPage)
                             Padding(
@@ -173,71 +181,80 @@ class _ShareCard extends StatelessWidget {
           _ => null,
         };
         if (user == null) return const SizedBox.shrink();
-        return Container(
-          margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            gradient: AppColors.heroGradient,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.brand600.withValues(alpha: 0.3),
-                blurRadius: 24,
-                offset: const Offset(0, 10),
-              ),
+        return FadeSlideIn(
+          child: AnimatedGradient(
+            colors: const [
+              AppColors.brand600,
+              AppColors.fuchsia600,
+              AppColors.pink500,
             ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.tr('share_title'),
-                style: const TextStyle(color: Colors.white70, fontSize: 13),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        user.id,
-                        textDirection: TextDirection.ltr,
-                        overflow: TextOverflow.ellipsis,
-                        style:
-                            const TextStyle(color: Colors.white, fontSize: 13),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: AppColors.brand700,
-                      minimumSize: const Size(0, 44),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                    ),
-                    icon: const Icon(Icons.copy, size: 16),
-                    label: Text(context.tr('copy')),
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(text: user.id));
-                      showMessage(context, context.tr('copied'));
-                    },
+            builder: (context, gradient) => Container(
+              margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: gradient,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.brand600.withValues(alpha: 0.3),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Text(
-                context.tr('share_hint'),
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.tr('share_title'),
+                    style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            user.id,
+                            textDirection: TextDirection.ltr,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 13),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: AppColors.brand700,
+                          minimumSize: const Size(0, 44),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                        ),
+                        icon: const Icon(Icons.copy, size: 16),
+                        label: Text(context.tr('copy')),
+                        onPressed: () {
+                          Clipboard.setData(ClipboardData(text: user.id));
+                          showMessage(context, context.tr('copied'));
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    context.tr('share_hint'),
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         );
       },

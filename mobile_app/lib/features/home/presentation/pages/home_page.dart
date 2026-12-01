@@ -32,9 +32,25 @@ class _HomePageState extends State<HomePage> {
       child: Scaffold(
         body: AmbientBackground(
           child: SafeArea(
-            child: IndexedStack(
-              index: _index,
-              children: const [InboxPage(), SettingsPage()],
+            // Cross-fade + slide when switching tabs. The cubits live above
+            // (MultiBlocProvider), so no state is lost.
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              switchInCurve: Curves.easeOutCubic,
+              transitionBuilder: (child, anim) => FadeTransition(
+                opacity: anim,
+                child: SlideTransition(
+                  position: Tween(
+                    begin: const Offset(0, 0.03),
+                    end: Offset.zero,
+                  ).animate(anim),
+                  child: child,
+                ),
+              ),
+              child: KeyedSubtree(
+                key: ValueKey(_index),
+                child: _index == 0 ? const InboxPage() : const SettingsPage(),
+              ),
             ),
           ),
         ),

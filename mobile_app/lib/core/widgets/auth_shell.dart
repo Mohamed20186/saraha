@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../animations/fade_slide_in.dart';
+import '../animations/floating.dart';
 import '../theme/app_colors.dart';
 import 'ambient_background.dart';
 import 'app_card.dart';
@@ -46,57 +48,70 @@ class AuthShell extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    AppCard(
-                      padding: EdgeInsets.zero,
-                      child: Stack(
-                        children: [
-                          Positioned(
-                            left: 32,
-                            right: 32,
-                            top: 0,
-                            child: Container(
-                              height: 4,
-                              decoration: const BoxDecoration(
-                                gradient: AppColors.accentGradient,
-                                borderRadius: BorderRadius.vertical(
-                                  bottom: Radius.circular(4),
+                    FadeSlideIn(
+                      offset: 24,
+                      scaleFrom: 0.97,
+                      child: AppCard(
+                        padding: EdgeInsets.zero,
+                        child: Stack(
+                          children: [
+                            Positioned(
+                              left: 32,
+                              right: 32,
+                              top: 0,
+                              child: Container(
+                                height: 4,
+                                decoration: const BoxDecoration(
+                                  gradient: AppColors.accentGradient,
+                                  borderRadius: BorderRadius.vertical(
+                                    bottom: Radius.circular(4),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(28),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const BrandMark(),
-                                const SizedBox(height: 20),
-                                Text(
-                                  title,
-                                  style:
-                                      Theme.of(context).textTheme.headlineSmall,
-                                ),
-                                if (subtitle != null) ...[
-                                  const SizedBox(height: 4),
-                                  DefaultTextStyle.merge(
-                                    style:
-                                        TextStyle(color: muted, fontSize: 14),
-                                    child: subtitle!,
+                            Padding(
+                              padding: const EdgeInsets.all(28),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Floating(
+                                    distance: 5,
+                                    period: Duration(seconds: 2),
+                                    child: BrandMark(),
                                   ),
+                                  const SizedBox(height: 20),
+                                  Text(
+                                    title,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headlineSmall,
+                                  ),
+                                  if (subtitle != null) ...[
+                                    const SizedBox(height: 4),
+                                    DefaultTextStyle.merge(
+                                      style:
+                                          TextStyle(color: muted, fontSize: 14),
+                                      child: subtitle!,
+                                    ),
+                                  ],
+                                  const SizedBox(height: 24),
+                                  child,
                                 ],
-                                const SizedBox(height: 24),
-                                child,
-                              ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                     if (footer != null) ...[
                       const SizedBox(height: 12),
-                      DefaultTextStyle.merge(
-                        style: TextStyle(color: muted, fontSize: 14),
-                        child: footer!,
+                      FadeSlideIn(
+                        delay: const Duration(milliseconds: 350),
+                        offset: 8,
+                        child: DefaultTextStyle.merge(
+                          style: TextStyle(color: muted, fontSize: 14),
+                          child: footer!,
+                        ),
                       ),
                     ],
                   ],

@@ -111,6 +111,7 @@ class _SettingsView extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         AppCard(
+          enterDelay: Duration(milliseconds: 0),
           padding: const EdgeInsets.all(20),
           child: BlocBuilder<ProfileCubit, ProfileState>(
             builder: (context, state) {
@@ -136,12 +137,14 @@ class _SettingsView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        const AppCard(
+        AppCard(
+          enterDelay: const Duration(milliseconds: 160),
           padding: EdgeInsets.all(20),
           child: ChangePasswordForm(),
         ),
         const SizedBox(height: 16),
         AppCard(
+          enterDelay: Duration(milliseconds: 240),
           padding: const EdgeInsets.all(20),
           child: BlocBuilder<ThemeCubit, ThemeMode>(
             bloc: sl<ThemeCubit>(),
@@ -174,6 +177,7 @@ class _SettingsView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         AppCard(
+          enterDelay: Duration(milliseconds: 320),
           borderColor: AppColors.red600.withValues(alpha: 0.35),
           padding: const EdgeInsets.all(20),
           child: Column(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../animations/fade_slide_in.dart';
 import '../theme/app_colors.dart';
 
 /// `.card` from the web frontend: rounded 16, 1px border, soft shadow,
@@ -13,6 +14,8 @@ class AppCard extends StatelessWidget {
     this.borderColor,
     this.onTap,
     this.margin = EdgeInsets.zero,
+    this.enterDelay,
+    this.enterScale = 1,
   });
 
   final Widget child;
@@ -22,11 +25,15 @@ class AppCard extends StatelessWidget {
   final Color? borderColor;
   final VoidCallback? onTap;
 
+  /// When set, the card fades/slides in after this delay (staggered lists).
+  final Duration? enterDelay;
+  final double enterScale;
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final radius = BorderRadius.circular(16);
-    return Container(
+    final card = Container(
       margin: margin,
       decoration: BoxDecoration(
         color: color ??
@@ -57,5 +64,7 @@ class AppCard extends StatelessWidget {
         ),
       ),
     );
+    if (enterDelay == null) return card;
+    return FadeSlideIn(delay: enterDelay!, scaleFrom: enterScale, child: card);
   }
 }

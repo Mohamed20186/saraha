@@ -7,6 +7,7 @@ import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/usecases/auth_usecases.dart';
+import '../../features/auth/presentation/cubit/password_reset_cubit.dart';
 import '../../features/auth/presentation/cubit/auth_cubit.dart';
 import '../../features/auth/presentation/cubit/session_cubit.dart';
 import '../../features/messages/data/datasources/messages_remote_data_source.dart';
@@ -63,6 +64,8 @@ Future<void> initDependencies() async {
     ..registerLazySingleton(() => SignupUseCase(sl()))
     ..registerLazySingleton(() => ConfirmEmailUseCase(sl()))
     ..registerLazySingleton(() => ResendOtpUseCase(sl()))
+    ..registerLazySingleton(() => ForgotPasswordUseCase(sl()))
+    ..registerLazySingleton(() => ResetPasswordUseCase(sl()))
     ..registerLazySingleton(() => LoginUseCase(sl()))
     ..registerLazySingleton(() => LogoutUseCase(sl()))
     ..registerLazySingleton(() => ChangePasswordUseCase(sl()))
@@ -72,6 +75,12 @@ Future<void> initDependencies() async {
         hasSession: sl(),
         logoutUseCase: sl(),
         sessionExpired: sl<ApiClient>().authInterceptor.sessionExpired,
+      ),
+    )
+    ..registerFactory(
+      () => PasswordResetCubit(
+        forgotPasswordUseCase: sl(),
+        resetPasswordUseCase: sl(),
       ),
     )
     ..registerFactory(

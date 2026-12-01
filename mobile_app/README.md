@@ -120,3 +120,7 @@ Good first one to read end to end: `features/auth`, then `features/messages`.
 ## Design
 
 Colors, corner radii, gradient button, card, input and background glow follow the web frontend (`frontend/tailwind.config.js`, `src/index.css`). Everything lives in `lib/core/theme` and `lib/core/widgets`. Light and dark themes are supported (toggle in Settings, saved on the device). Inter/Cairo are not bundled; add them under `fonts:` in `pubspec.yaml` to match the web font exactly.
+
+## Forgot / reset password
+
+Login has a "Forgot password?" link. Step 1 (`/forgot-password`) sends `POST /auth/forgot-password {email}`. The backend always answers 200 and emails a 6-digit code only to verified accounts. Step 2 (`/reset-password?email=`) sends `POST /auth/reset-password {email, otp, password, confirmPassword}` (strict body, no extra fields). The code works once, expires in 10 minutes, and is locked after 5 wrong tries (429). "Resend" waits 60 s, the backend cooldown. After success the user logs in again. Code: `features/auth/**/password_reset_cubit.dart`, `forgot_password_page.dart`, `reset_password_page.dart`.

@@ -51,6 +51,29 @@ class AuthRepositoryImpl implements AuthRepository {
       });
 
   @override
+  Future<Either<Failure, Unit>> forgotPassword(String email) => guard(() async {
+        await remote.forgotPassword(email);
+        return unit;
+      });
+
+  @override
+  Future<Either<Failure, Unit>> resetPassword({
+    required String email,
+    required String otp,
+    required String password,
+    required String confirmPassword,
+  }) =>
+      guard(() async {
+        await remote.resetPassword(
+          email: email,
+          otp: otp,
+          password: password,
+          confirmPassword: confirmPassword,
+        );
+        return unit;
+      });
+
+  @override
   Future<Either<Failure, AuthTokens>> login({
     required String email,
     required String password,

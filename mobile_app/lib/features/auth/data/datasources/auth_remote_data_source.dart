@@ -19,6 +19,26 @@ class AuthRemoteDataSource {
   Future<void> resendOtp(String email) =>
       _dio.post('/auth/resend-otp', data: {'email': email});
 
+  /// POST /auth/forgot-password  body: { email }
+  /// The backend answers 200 even for unknown emails (no account leak).
+  Future<void> forgotPassword(String email) =>
+      _dio.post('/auth/forgot-password', data: {'email': email});
+
+  /// POST /auth/reset-password  body: { email, otp, password, confirmPassword }
+  /// The backend body schema is strict: no extra fields allowed.
+  Future<void> resetPassword({
+    required String email,
+    required String otp,
+    required String password,
+    required String confirmPassword,
+  }) =>
+      _dio.post('/auth/reset-password', data: {
+        'email': email,
+        'otp': otp,
+        'password': password,
+        'confirmPassword': confirmPassword,
+      });
+
   Future<AuthTokensModel> login({
     required String email,
     required String password,

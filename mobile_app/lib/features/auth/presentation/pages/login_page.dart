@@ -135,7 +135,20 @@ class _LoginViewState extends State<_LoginView> {
                   validator: (v) => Validators.password(context, v),
                   onSubmitted: _submit,
                 ),
-                const SizedBox(height: 24),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton(
+                    onPressed: () {
+                      // Carry over what the user already typed.
+                      final typed = _email.text.trim();
+                      context.go(typed.isEmpty
+                          ? Routes.forgotPassword
+                          : '${Routes.forgotPassword}?email=${Uri.encodeQueryComponent(typed)}');
+                    },
+                    child: Text(context.tr('forgot_password')),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 GradientButton(
                   label: context.tr('login'),
                   loading: loading,

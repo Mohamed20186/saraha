@@ -73,6 +73,46 @@ class ResendOtpUseCase implements UseCase<Unit, String> {
       _repository.resendOtp(email);
 }
 
+class ForgotPasswordUseCase implements UseCase<Unit, String> {
+  ForgotPasswordUseCase(this._repository);
+  final AuthRepository _repository;
+
+  @override
+  Future<Either<Failure, Unit>> call(String email) =>
+      _repository.forgotPassword(email);
+}
+
+class ResetPasswordParams extends Equatable {
+  const ResetPasswordParams({
+    required this.email,
+    required this.otp,
+    required this.password,
+    required this.confirmPassword,
+  });
+
+  final String email;
+  final String otp;
+  final String password;
+  final String confirmPassword;
+
+  @override
+  List<Object?> get props => [email, otp, password, confirmPassword];
+}
+
+class ResetPasswordUseCase implements UseCase<Unit, ResetPasswordParams> {
+  ResetPasswordUseCase(this._repository);
+  final AuthRepository _repository;
+
+  @override
+  Future<Either<Failure, Unit>> call(ResetPasswordParams p) =>
+      _repository.resetPassword(
+        email: p.email,
+        otp: p.otp,
+        password: p.password,
+        confirmPassword: p.confirmPassword,
+      );
+}
+
 class LoginParams extends Equatable {
   const LoginParams({required this.email, required this.password});
   final String email;

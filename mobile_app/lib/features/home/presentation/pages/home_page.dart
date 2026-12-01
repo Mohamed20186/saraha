@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/ambient_background.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
@@ -29,10 +30,12 @@ class _HomePageState extends State<HomePage> {
         BlocProvider(create: (_) => sl<InboxCubit>()..load()),
       ],
       child: Scaffold(
-        body: SafeArea(
-          child: IndexedStack(
-            index: _index,
-            children: const [InboxPage(), SettingsPage()],
+        body: AmbientBackground(
+          child: SafeArea(
+            child: IndexedStack(
+              index: _index,
+              children: const [InboxPage(), SettingsPage()],
+            ),
           ),
         ),
         bottomNavigationBar: NavigationBar(

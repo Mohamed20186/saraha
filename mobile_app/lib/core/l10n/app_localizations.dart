@@ -66,7 +66,12 @@ class AppLocalizations {
       'cancel': 'Cancel',
       'delete_message_q': 'Delete this message?',
       'share_title': 'Your ID',
-      'share_hint': 'Give this ID to people so they can send you anonymous messages.',
+      'theme': 'Theme',
+      'theme_light': 'Light',
+      'theme_dark': 'Dark',
+      'danger_zone': 'Danger zone',
+      'share_hint':
+          'Give this ID to people so they can send you anonymous messages.',
       'copy': 'Copy',
       'copied': 'Copied',
       'attachment': 'Attachment',
@@ -141,6 +146,10 @@ class AppLocalizations {
       'cancel': 'إلغاء',
       'delete_message_q': 'تمسح الرسالة دي؟',
       'share_title': 'الـ ID بتاعك',
+      'theme': 'المظهر',
+      'theme_light': 'فاتح',
+      'theme_dark': 'ليلي',
+      'danger_zone': 'منطقة الخطر',
       'share_hint': 'ادي الـ ID ده للناس عشان يبعتولك رسائل مجهولة.',
       'copy': 'نسخ',
       'copied': 'اتنسخ',
@@ -178,8 +187,7 @@ class _Delegate extends LocalizationsDelegate<AppLocalizations> {
   const _Delegate();
 
   @override
-  bool isSupported(Locale locale) => ['ar', 'en']
-      .contains(locale.languageCode);
+  bool isSupported(Locale locale) => ['ar', 'en'].contains(locale.languageCode);
 
   @override
   Future<AppLocalizations> load(Locale locale) async =>
@@ -195,8 +203,7 @@ extension TrContext on BuildContext {
 
 /// Holds the current language (default Arabic) and remembers it.
 class LocaleCubit extends Cubit<Locale> {
-  LocaleCubit(this._prefs)
-      : super(Locale(_prefs.getString(_key) ?? 'ar'));
+  LocaleCubit(this._prefs) : super(Locale(_prefs.getString(_key) ?? 'ar'));
 
   final SharedPreferences _prefs;
   static const _key = 'language';

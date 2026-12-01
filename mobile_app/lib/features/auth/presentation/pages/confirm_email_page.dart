@@ -8,7 +8,9 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/widgets/app_text_field.dart';
-import '../../../../core/widgets/language_button.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/auth_shell.dart';
+import '../../../../core/widgets/gradient_button.dart';
 import '../../../../core/widgets/snackbar.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
@@ -88,61 +90,54 @@ class _ConfirmEmailViewState extends State<_ConfirmEmailView> {
       },
       builder: (context, state) {
         final loading = state is AuthLoading;
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(context.tr('confirm_email_title')),
-            actions: const [LanguageButton()],
-          ),
-          body: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(context.tr('confirm_email_hint')),
-                        const SizedBox(height: 4),
-                        Text(
-                          widget.email,
-                          textDirection: TextDirection.ltr,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 24),
-                        AppTextField(
-                          controller: _otp,
-                          label: context.tr('otp'),
-                          keyboardType: TextInputType.number,
-                          maxLength: 6,
-                          textInputAction: TextInputAction.done,
-                          validator: (v) => Validators.otp(context, v),
-                          onSubmitted: _submit,
-                        ),
-                        const SizedBox(height: 24),
-                        FilledButton(
-                          onPressed: loading ? null : _submit,
-                          child: Text(context.tr('confirm')),
-                        ),
-                        TextButton(
-                          onPressed: (loading || _secondsLeft > 0)
-                              ? null
-                              : () => context
-                                  .read<AuthCubit>()
-                                  .resendOtp(widget.email),
-                          child: Text(
-                            _secondsLeft > 0
-                                ? '${context.tr('resend_in')} $_secondsLeft'
-                                : context.tr('resend_code'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+        return AuthShell(
+          title: context.tr('confirm_email_title'),
+          showBack: false,
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(context.tr('confirm_email_hint')),
+              Text(
+                widget.email,
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.brand600,
                 ),
               ),
+            ],
+          ),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppTextField(
+                  controller: _otp,
+                  label: context.tr('otp'),
+                  keyboardType: TextInputType.number,
+                  maxLength: 6,
+                  textInputAction: TextInputAction.done,
+                  validator: (v) => Validators.otp(context, v),
+                  onSubmitted: _submit,
+                ),
+                const SizedBox(height: 24),
+                GradientButton(
+                    label: context.tr('confirm'),
+                    loading: loading,
+                    onPressed: _submit),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: (loading || _secondsLeft > 0)
+                      ? null
+                      : () => context.read<AuthCubit>().resendOtp(widget.email),
+                  child: Text(
+                    _secondsLeft > 0
+                        ? '${context.tr('resend_in')} $_secondsLeft'
+                        : context.tr('resend_code'),
+                  ),
+                ),
+              ],
             ),
           ),
         );

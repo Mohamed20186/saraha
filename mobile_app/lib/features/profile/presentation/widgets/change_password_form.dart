@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/gradient_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -83,9 +84,10 @@ class _ChangePasswordFormState extends State<ChangePasswordForm> {
             ),
             const SizedBox(height: 16),
             BlocBuilder<AccountCubit, AccountState>(
-              builder: (context, state) => FilledButton(
+              builder: (context, state) => GradientButton(
                 onPressed: state is AccountBusy ? null : _submit,
-                child: Text(context.tr('change_password')),
+                loading: state is AccountBusy,
+                label: context.tr('change_password'),
               ),
             ),
           ],

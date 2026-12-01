@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/theme_cubit.dart';
+import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/language_button.dart';
 import '../../../../core/widgets/snackbar.dart';
 import '../../../auth/presentation/cubit/session_cubit.dart';
@@ -94,6 +97,7 @@ class _SettingsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final error = Theme.of(context).colorScheme.error;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -106,46 +110,120 @@ class _SettingsView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        BlocBuilder<ProfileCubit, ProfileState>(
-          builder: (context, state) {
-            final user = switch (state) {
-              ProfileLoaded(:final user) => user,
-              ProfileError(:final previous) => previous,
-              _ => null,
-            };
-            if (user != null) return ProfileForm(user: user);
-            if (state is ProfileError) {
-              return Column(
+        AppCard(
+          padding: const EdgeInsets.all(20),
+          child: BlocBuilder<ProfileCubit, ProfileState>(
+            builder: (context, state) {
+              final user = switch (state) {
+                ProfileLoaded(:final user) => user,
+                ProfileError(:final previous) => previous,
+                _ => null,
+              };
+              if (user != null) return ProfileForm(user: user);
+              if (state is ProfileError) {
+                return Column(
+                  children: [
+                    Text(state.failure.message),
+                    TextButton(
+                      onPressed: context.read<ProfileCubit>().load,
+                      child: Text(context.tr('retry')),
+                    ),
+                  ],
+                );
+              }
+              return const Center(child: CircularProgressIndicator());
+            },
+          ),
+        ),
+        const SizedBox(height: 16),
+        const AppCard(
+          padding: EdgeInsets.all(20),
+          child: ChangePasswordForm(),
+        ),
+        const SizedBox(height: 16),
+        AppCard(
+          padding: const EdgeInsets.all(20),
+          child: BlocBuilder<ThemeCubit, ThemeMode>(
+            bloc: sl<ThemeCubit>(),
+            builder: (context, mode) {
+              final dark = mode == ThemeMode.dark ||
+                  (mode == ThemeMode.system &&
+                      MediaQuery.platformBrightnessOf(context) ==
+                          Brightness.dark);
+              return Row(
                 children: [
-                  Text(state.failure.message),
-                  TextButton(
-                    onPressed: context.read<ProfileCubit>().load,
-                    child: Text(context.tr('retry')),
+                  Expanded(
+                    child: Text(context.tr('theme'),
+                        style: Theme.of(context).textTheme.titleMedium),
                   ),
+                  _seg(context, context.tr('theme_light'), !dark,
+                      () => sl<ThemeCubit>().set(ThemeMode.light)),
+                  const SizedBox(width: 8),
+                  _seg(context, context.tr('theme_dark'), dark,
+                      () => sl<ThemeCubit>().set(ThemeMode.dark)),
                 ],
               );
-            }
-            return const Center(child: CircularProgressIndicator());
-          },
+            },
+          ),
         ),
-        const Divider(height: 40),
-        const ChangePasswordForm(),
-        const Divider(height: 40),
+        const SizedBox(height: 16),
         OutlinedButton.icon(
           onPressed: sl<SessionCubit>().logout,
-          icon: const Icon(Icons.logout),
+          icon: const Icon(Icons.logout, size: 18),
           label: Text(context.tr('logout')),
         ),
-        const SizedBox(height: 12),
-        TextButton.icon(
-          onPressed: () => _deleteAccount(context),
-          style: TextButton.styleFrom(
-            foregroundColor: Theme.of(context).colorScheme.error,
+        const SizedBox(height: 16),
+        AppCard(
+          borderColor: AppColors.red600.withValues(alpha: 0.35),
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.tr('danger_zone'),
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(color: AppColors.red600),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                context.tr('delete_account_warning'),
+                style: const TextStyle(color: AppColors.slate500, fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () => _deleteAccount(context),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: error,
+                  side: BorderSide(color: error.withValues(alpha: 0.5)),
+                ),
+                icon: const Icon(Icons.delete_forever, size: 18),
+                label: Text(context.tr('delete_account')),
+              ),
+            ],
           ),
-          icon: const Icon(Icons.delete_forever),
-          label: Text(context.tr('delete_account')),
         ),
       ],
     );
   }
+
+  /// Small light/dark selector button (web `seg`).
+  Widget _seg(BuildContext context, String label, bool on, VoidCallback fn) =>
+      FilledButton(
+        onPressed: fn,
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(0, 36),
+          backgroundColor: on ? AppColors.brand600 : Colors.transparent,
+          foregroundColor:
+              on ? Colors.white : Theme.of(context).colorScheme.onSurface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: on
+                ? BorderSide.none
+                : const BorderSide(color: AppColors.slate300),
+          ),
+        ),
+        child: Text(label),
+      );
 }

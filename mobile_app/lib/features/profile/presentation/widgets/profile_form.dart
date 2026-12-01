@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/gradient_button.dart';
+import '../../../../core/widgets/user_avatar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/network/image_url.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/file_picker.dart';
 import '../../../auth/presentation/validators.dart';
@@ -54,7 +55,6 @@ class _ProfileFormState extends State<ProfileForm> {
 
   @override
   Widget build(BuildContext context) {
-    final image = absoluteUrl(widget.user.image);
     return Form(
       key: _formKey,
       child: Column(
@@ -63,10 +63,10 @@ class _ProfileFormState extends State<ProfileForm> {
           Center(
             child: Column(
               children: [
-                CircleAvatar(
-                  radius: 44,
-                  backgroundImage: image == null ? null : NetworkImage(image),
-                  child: image == null ? const Icon(Icons.person, size: 44) : null,
+                UserAvatar(
+                  name: widget.user.firstName,
+                  image: widget.user.image,
+                  size: 80,
                 ),
                 TextButton(
                   onPressed: _pickPhoto,
@@ -100,7 +100,7 @@ class _ProfileFormState extends State<ProfileForm> {
             textInputAction: TextInputAction.done,
           ),
           const SizedBox(height: 16),
-          FilledButton(onPressed: _save, child: Text(context.tr('save'))),
+          GradientButton(onPressed: _save, label: context.tr('save')),
         ],
       ),
     );

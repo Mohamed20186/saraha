@@ -6,7 +6,8 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/widgets/app_text_field.dart';
-import '../../../../core/widgets/language_button.dart';
+import '../../../../core/widgets/auth_shell.dart';
+import '../../../../core/widgets/gradient_button.dart';
 import '../../../../core/widgets/snackbar.dart';
 import '../../domain/usecases/auth_usecases.dart';
 import '../cubit/auth_cubit.dart';
@@ -41,7 +42,14 @@ class _SignupViewState extends State<_SignupView> {
 
   @override
   void dispose() {
-    for (final c in [_firstName, _lastName, _email, _phone, _password, _confirm]) {
+    for (final c in [
+      _firstName,
+      _lastName,
+      _email,
+      _phone,
+      _password,
+      _confirm
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -76,83 +84,66 @@ class _SignupViewState extends State<_SignupView> {
       },
       builder: (context, state) {
         final loading = state is AuthLoading;
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(context.tr('signup')),
-            actions: const [LanguageButton()],
-          ),
-          body: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AppTextField(
-                          controller: _firstName,
-                          label: context.tr('first_name'),
-                          validator: (v) => Validators.name(context, v),
-                        ),
-                        const SizedBox(height: 16),
-                        AppTextField(
-                          controller: _lastName,
-                          label: context.tr('last_name'),
-                          validator: (v) => Validators.name(context, v),
-                        ),
-                        const SizedBox(height: 16),
-                        AppTextField(
-                          controller: _email,
-                          label: context.tr('email'),
-                          keyboardType: TextInputType.emailAddress,
-                          validator: (v) => Validators.email(context, v),
-                        ),
-                        const SizedBox(height: 16),
-                        AppTextField(
-                          controller: _phone,
-                          label: context.tr('phone_optional'),
-                          keyboardType: TextInputType.phone,
-                        ),
-                        const SizedBox(height: 16),
-                        AppTextField(
-                          controller: _password,
-                          label: context.tr('password'),
-                          obscure: true,
-                          validator: (v) => Validators.strongPassword(context, v),
-                        ),
-                        const SizedBox(height: 16),
-                        AppTextField(
-                          controller: _confirm,
-                          label: context.tr('confirm_password'),
-                          obscure: true,
-                          textInputAction: TextInputAction.done,
-                          validator: (v) => v == _password.text
-                              ? null
-                              : context.tr('password_mismatch'),
-                          onSubmitted: _submit,
-                        ),
-                        const SizedBox(height: 24),
-                        FilledButton(
-                          onPressed: loading ? null : _submit,
-                          child: loading
-                              ? const SizedBox.square(
-                                  dimension: 22,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : Text(context.tr('signup')),
-                        ),
-                        TextButton(
-                          onPressed: () => context.go(Routes.login),
-                          child: Text(context.tr('have_account')),
-                        ),
-                      ],
-                    ),
-                  ),
+        return AuthShell(
+          title: context.tr('signup'),
+          showBack: false,
+          footer: TextButton(
+              onPressed: () => context.go(Routes.login),
+              child: Text(context.tr('have_account'))),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppTextField(
+                  controller: _firstName,
+                  label: context.tr('first_name'),
+                  validator: (v) => Validators.name(context, v),
                 ),
-              ),
+                const SizedBox(height: 16),
+                AppTextField(
+                  controller: _lastName,
+                  label: context.tr('last_name'),
+                  validator: (v) => Validators.name(context, v),
+                ),
+                const SizedBox(height: 16),
+                AppTextField(
+                  controller: _email,
+                  label: context.tr('email'),
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (v) => Validators.email(context, v),
+                ),
+                const SizedBox(height: 16),
+                AppTextField(
+                  controller: _phone,
+                  label: context.tr('phone_optional'),
+                  keyboardType: TextInputType.phone,
+                ),
+                const SizedBox(height: 16),
+                AppTextField(
+                  controller: _password,
+                  label: context.tr('password'),
+                  obscure: true,
+                  validator: (v) => Validators.strongPassword(context, v),
+                ),
+                const SizedBox(height: 16),
+                AppTextField(
+                  controller: _confirm,
+                  label: context.tr('confirm_password'),
+                  obscure: true,
+                  textInputAction: TextInputAction.done,
+                  validator: (v) => v == _password.text
+                      ? null
+                      : context.tr('password_mismatch'),
+                  onSubmitted: _submit,
+                ),
+                const SizedBox(height: 24),
+                GradientButton(
+                  label: context.tr('signup'),
+                  loading: loading,
+                  onPressed: _submit,
+                ),
+              ],
             ),
           ),
         );

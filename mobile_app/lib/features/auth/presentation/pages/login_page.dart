@@ -6,7 +6,8 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/widgets/app_text_field.dart';
-import '../../../../core/widgets/language_button.dart';
+import '../../../../core/widgets/auth_shell.dart';
+import '../../../../core/widgets/gradient_button.dart';
 import '../../../../core/widgets/snackbar.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
@@ -106,65 +107,47 @@ class _LoginViewState extends State<_LoginView> {
       },
       builder: (context, state) {
         final loading = state is AuthLoading;
-        return Scaffold(
-          appBar: AppBar(actions: const [LanguageButton()]),
-          body: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          context.tr('app_name'),
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.displaySmall,
-                        ),
-                        const SizedBox(height: 32),
-                        AppTextField(
-                          controller: _email,
-                          label: context.tr('email'),
-                          keyboardType: TextInputType.emailAddress,
-                          autofillHints: const [AutofillHints.email],
-                          validator: (v) => Validators.email(context, v),
-                        ),
-                        const SizedBox(height: 16),
-                        AppTextField(
-                          controller: _password,
-                          label: context.tr('password'),
-                          obscure: true,
-                          textInputAction: TextInputAction.done,
-                          autofillHints: const [AutofillHints.password],
-                          validator: (v) => Validators.password(context, v),
-                          onSubmitted: _submit,
-                        ),
-                        const SizedBox(height: 24),
-                        FilledButton(
-                          onPressed: loading ? null : _submit,
-                          child: loading
-                              ? const SizedBox.square(
-                                  dimension: 22,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : Text(context.tr('login')),
-                        ),
-                        TextButton(
-                          onPressed: () => context.go(Routes.signup),
-                          child: Text(context.tr('no_account')),
-                        ),
-                        TextButton(
-                          onPressed: () => _askRecipient(context),
-                          child: Text(context.tr('send_anonymous')),
-                        ),
-                      ],
-                    ),
-                  ),
+        return AuthShell(
+          title: context.tr('login'),
+          showBack: false,
+          footer: TextButton(
+              onPressed: () => context.go(Routes.signup),
+              child: Text(context.tr('no_account'))),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppTextField(
+                  controller: _email,
+                  label: context.tr('email'),
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  validator: (v) => Validators.email(context, v),
                 ),
-              ),
+                const SizedBox(height: 16),
+                AppTextField(
+                  controller: _password,
+                  label: context.tr('password'),
+                  obscure: true,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.password],
+                  validator: (v) => Validators.password(context, v),
+                  onSubmitted: _submit,
+                ),
+                const SizedBox(height: 24),
+                GradientButton(
+                  label: context.tr('login'),
+                  loading: loading,
+                  onPressed: _submit,
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => _askRecipient(context),
+                  icon: const Icon(Icons.send, size: 16),
+                  label: Text(context.tr('send_anonymous')),
+                ),
+              ],
             ),
           ),
         );

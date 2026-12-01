@@ -116,3 +116,7 @@ Good first one to read end to end: `features/auth`, then `features/messages`.
   symbol (and not containing your name); names min 3 letters; Egyptian phone
   `01[0125]XXXXXXXX`; attachments JPEG/PNG/PDF up to 5 MB, 3 per message.
 - Login rate limits are configurable in the backend (`RATE_LIMIT_*`).
+
+## Design
+
+Colors, corner radii, gradient button, card, input and background glow follow the web frontend (`frontend/tailwind.config.js`, `src/index.css`). Everything lives in `lib/core/theme` and `lib/core/widgets`. Light and dark themes are supported (toggle in Settings, saved on the device). Inter/Cairo are not bundled; add them under `fonts:` in `pubspec.yaml` to match the web font exactly.

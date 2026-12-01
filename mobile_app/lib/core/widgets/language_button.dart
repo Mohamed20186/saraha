@@ -10,7 +10,10 @@ class LanguageButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextButton.icon(
         onPressed: sl<LocaleCubit>().toggle,
-        icon: const Icon(Icons.language),
+        icon: const Icon(Icons.translate, size: 18),
         label: Text(context.tr('language')),
+        style: TextButton.styleFrom(
+          foregroundColor: Theme.of(context).colorScheme.onSurface,
+        ),
       );
 }

@@ -24,6 +24,7 @@ import '../../features/profile/presentation/cubit/profile_cubit.dart';
 import '../config/app_config.dart';
 import '../l10n/app_localizations.dart';
 import '../network/api_client.dart';
+import '../theme/theme_cubit.dart';
 import '../storage/token_storage.dart';
 
 final sl = GetIt.instance;
@@ -40,6 +41,7 @@ Future<void> initDependencies() async {
   sl
     ..registerSingleton<SharedPreferences>(prefs)
     ..registerSingleton<LocaleCubit>(LocaleCubit(prefs))
+    ..registerSingleton<ThemeCubit>(ThemeCubit(prefs))
     ..registerLazySingleton<TokenStorage>(
       () => SecureTokenStorage(const FlutterSecureStorage()),
     )

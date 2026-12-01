@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/language_button.dart';
 import '../../../../core/widgets/snackbar.dart';
 import '../../../profile/presentation/cubit/profile_cubit.dart';
@@ -52,7 +53,7 @@ class InboxPage extends StatelessWidget {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 0),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 8, 0),
             child: Row(
               children: [
                 Text(context.tr('inbox'),
@@ -66,12 +67,18 @@ class InboxPage extends StatelessWidget {
           BlocBuilder<InboxCubit, InboxState>(
             buildWhen: (p, c) => p.filter != c.filter,
             builder: (context, state) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Wrap(
                 spacing: 8,
                 children: [
                   for (final f in MessageFilter.values)
                     ChoiceChip(
+                      showCheckmark: false,
+                      selectedColor: AppColors.brand600,
+                      labelStyle: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: state.filter == f ? Colors.white : null,
+                      ),
                       label: Text(_filterLabel(context, f)),
                       selected: state.filter == f,
                       onSelected: (_) => cubit.load(filter: f),
@@ -101,7 +108,20 @@ class InboxPage extends StatelessWidget {
                     );
                   case InboxStatus.loaded:
                     if (state.items.isEmpty) {
-                      return Center(child: Text(context.tr('no_messages')));
+                      return Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.inbox,
+                                size: 42, color: AppColors.brand400),
+                            const SizedBox(height: 12),
+                            Text(
+                              context.tr('no_messages'),
+                              style: const TextStyle(color: AppColors.slate500),
+                            ),
+                          ],
+                        ),
+                      );
                     }
                     return RefreshIndicator(
                       onRefresh: cubit.load,
@@ -153,23 +173,71 @@ class _ShareCard extends StatelessWidget {
           _ => null,
         };
         if (user == null) return const SizedBox.shrink();
-        return Card(
-          margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-          child: ListTile(
-            title: Text(context.tr('share_title')),
-            subtitle: Text(
-              '${user.id}\n${context.tr('share_hint')}',
-              textDirection: TextDirection.ltr,
-            ),
-            isThreeLine: true,
-            trailing: IconButton(
-              tooltip: context.tr('copy'),
-              icon: const Icon(Icons.copy),
-              onPressed: () {
-                Clipboard.setData(ClipboardData(text: user.id));
-                showMessage(context, context.tr('copied'));
-              },
-            ),
+        return Container(
+          margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            gradient: AppColors.heroGradient,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.brand600.withValues(alpha: 0.3),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.tr('share_title'),
+                style: const TextStyle(color: Colors.white70, fontSize: 13),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        user.id,
+                        textDirection: TextDirection.ltr,
+                        overflow: TextOverflow.ellipsis,
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 13),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: AppColors.brand700,
+                      minimumSize: const Size(0, 44),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                    ),
+                    icon: const Icon(Icons.copy, size: 16),
+                    label: Text(context.tr('copy')),
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: user.id));
+                      showMessage(context, context.tr('copied'));
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                context.tr('share_hint'),
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
+              ),
+            ],
           ),
         );
       },

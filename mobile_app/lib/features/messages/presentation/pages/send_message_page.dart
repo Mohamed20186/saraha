@@ -51,11 +51,14 @@ class _SendViewState extends State<_SendView> {
 
   Future<void> _attach() async {
     final picked = await pickImages(multiple: true, max: _maxFiles);
-    if (picked.isEmpty) return;
+    // The gallery can stay open while the user leaves this page; calling
+    // setState after dispose crashes, so check mounted first.
+    if (picked.isEmpty || !mounted) return;
     setState(() {
       _files.addAll(picked);
-      if (_files.length > _maxFiles)
+      if (_files.length > _maxFiles) {
         _files.removeRange(_maxFiles, _files.length);
+      }
     });
   }
 

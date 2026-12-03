@@ -115,6 +115,10 @@ class _MessageTileState extends State<MessageTile> {
                       width: 96,
                       height: 96,
                       fit: BoxFit.cover,
+                      // Decode at ~3x the 96px box instead of the full-size
+                      // upload (up to 5MB); full-size decodes jank scrolling.
+                      cacheWidth: 288,
+                      cacheHeight: 288,
                       errorBuilder: (_, __, ___) =>
                           const Icon(Icons.broken_image, size: 48),
                     ),

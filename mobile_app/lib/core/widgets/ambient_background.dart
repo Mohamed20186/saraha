@@ -1,11 +1,17 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
 /// The soft violet / fuchsia glow behind every page of the web app
 /// (radial gradients on `body` + blurred blobs in Layout).
+///
+/// Performance: the blobs used to be rendered through
+/// `ImageFiltered(ImageFilter.blur(sigma: 60))` while an infinite animation
+/// moved them. That forced a full-screen GPU blur to be re-rasterized every
+/// frame, which is the main source of jank on mid-range Android phones.
+/// The blobs are now plain circles with a radial gradient (soft edge without
+/// a blur filter), isolated in a [RepaintBoundary] so scrolling content never
+/// re-rasterizes them.
 class AmbientBackground extends StatefulWidget {
   const AmbientBackground({super.key, required this.child});
 
@@ -49,40 +55,48 @@ class _AmbientBackgroundState extends State<AmbientBackground>
             ),
           ),
         ),
-        AnimatedBuilder(
-          animation: _c,
-          builder: (context, _) {
-            final v = Curves.easeInOut.transform(_c.value);
-            return Stack(
-              children: [
-                Positioned(
-                  top: -120 + 50 * v,
-                  right: -80 + 40 * v,
-                  child: _blob(AppColors.fuchsia500, 0.10, 260),
-                ),
-                Positioned(
-                  bottom: -140 + 40 * (1 - v),
-                  left: -100 + 60 * v,
-                  child: _blob(AppColors.brand500, isDark ? 0.10 : 0.12, 300),
-                ),
-              ],
-            );
-          },
+        // RepaintBoundary: the drifting blobs repaint every frame; this keeps
+        // that repaint from invalidating the page content above them.
+        RepaintBoundary(
+          child: AnimatedBuilder(
+            animation: _c,
+            builder: (context, _) {
+              final v = Curves.easeInOut.transform(_c.value);
+              return Stack(
+                children: [
+                  Positioned(
+                    top: -120 + 50 * v,
+                    right: -80 + 40 * v,
+                    child: _blob(AppColors.fuchsia500, 0.10, 260),
+                  ),
+                  Positioned(
+                    bottom: -140 + 40 * (1 - v),
+                    left: -100 + 60 * v,
+                    child: _blob(AppColors.brand500, isDark ? 0.10 : 0.12, 300),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
         Positioned.fill(child: child),
       ],
     );
   }
 
+  /// A soft glow blob drawn as a radial gradient: the color fades to
+  /// transparent at the edge, so no GPU blur filter is needed.
   Widget _blob(Color color, double alpha, double size) => IgnorePointer(
-        child: ImageFiltered(
-          imageFilter: ImageFilter.blur(sigmaX: 60, sigmaY: 60),
-          child: Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: color.withValues(alpha: alpha),
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(
+              colors: [
+                color.withValues(alpha: alpha),
+                color.withValues(alpha: 0),
+              ],
             ),
           ),
         ),

@@ -9,7 +9,7 @@ class FadeSlideIn extends StatefulWidget {
     super.key,
     required this.child,
     this.delay = Duration.zero,
-    this.duration = const Duration(milliseconds: 450),
+    this.duration = const Duration(milliseconds: 300),
     this.offset = 16,
     this.scaleFrom = 1,
   });
@@ -25,7 +25,7 @@ class FadeSlideIn extends StatefulWidget {
   final double scaleFrom;
 
   /// Delay for item [index] in a list, capped so long lists don't wait.
-  static Duration stagger(int index, {int stepMs = 70, int maxItems = 8}) =>
+  static Duration stagger(int index, {int stepMs = 45, int maxItems = 6}) =>
       Duration(milliseconds: stepMs * (index > maxItems ? maxItems : index));
 
   @override

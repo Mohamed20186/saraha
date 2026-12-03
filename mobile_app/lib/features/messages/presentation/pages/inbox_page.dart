@@ -128,22 +128,17 @@ class InboxPage extends StatelessWidget {
                         ),
                       );
                     }
+                    // ListView.builder builds only the visible tiles, so a
+                    // long inbox doesn't create every entrance
+                    // AnimationController (and decode every image) at once.
                     return RefreshIndicator(
                       onRefresh: cubit.load,
-                      child: ListView(
-                        children: [
-                          for (final (i, m) in state.items.indexed)
-                            MessageTile(
-                              key: ValueKey(m.id),
-                              index: i,
-                              message: m,
-                              onTap: () => cubit.markRead(m),
-                              onStar: () => cubit.toggleStar(m),
-                              confirmDelete: () => _confirmDelete(context),
-                              onDeleted: () => cubit.delete(m),
-                            ),
-                          if (state.hasNextPage)
-                            Padding(
+                      child: ListView.builder(
+                        itemCount:
+                            state.items.length + (state.hasNextPage ? 1 : 0),
+                        itemBuilder: (context, i) {
+                          if (i >= state.items.length) {
+                            return Padding(
                               padding: const EdgeInsets.all(12),
                               child: state.loadingMore
                                   ? const Center(
@@ -153,8 +148,19 @@ class InboxPage extends StatelessWidget {
                                       onPressed: cubit.loadMore,
                                       child: Text(context.tr('load_more')),
                                     ),
-                            ),
-                        ],
+                            );
+                          }
+                          final m = state.items[i];
+                          return MessageTile(
+                            key: ValueKey(m.id),
+                            index: i,
+                            message: m,
+                            onTap: () => cubit.markRead(m),
+                            onStar: () => cubit.toggleStar(m),
+                            confirmDelete: () => _confirmDelete(context),
+                            onDeleted: () => cubit.delete(m),
+                          );
+                        },
                       ),
                     );
                 }

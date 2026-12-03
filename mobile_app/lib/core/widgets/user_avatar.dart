@@ -35,6 +35,9 @@ class UserAvatar extends StatelessWidget {
             ? Image.network(
                 url,
                 fit: BoxFit.cover,
+                // Decode near the display size instead of the full upload.
+                cacheWidth: (size * 3).round(),
+                cacheHeight: (size * 3).round(),
                 errorBuilder: (_, __, ___) => _fallback(initial),
               )
             : _fallback(initial),

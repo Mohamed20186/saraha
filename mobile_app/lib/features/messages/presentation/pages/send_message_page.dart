@@ -54,8 +54,9 @@ class _SendViewState extends State<_SendView> {
     if (picked.isEmpty) return;
     setState(() {
       _files.addAll(picked);
-      if (_files.length > _maxFiles)
+      if (_files.length > _maxFiles) {
         _files.removeRange(_maxFiles, _files.length);
+      }
     });
   }
 

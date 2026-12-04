@@ -107,18 +107,26 @@ class _MessageTileState extends State<MessageTile> {
               spacing: 8,
               runSpacing: 8,
               children: [
+                // Skip bad attachment paths instead of crashing the whole
+                // inbox tile: absoluteUrl returns null for an empty path,
+                // and the old `!` here threw for that one message.
                 for (final path in images)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      absoluteUrl(path)!,
-                      width: 96,
-                      height: 96,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
-                          const Icon(Icons.broken_image, size: 48),
+                  if (absoluteUrl(path) case final url?)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        url,
+                        width: 96,
+                        height: 96,
+                        fit: BoxFit.cover,
+                        // Decode at ~3x the 96px box instead of the full-size
+                        // upload (up to 5MB); full-size decodes jank scrolling.
+                        cacheWidth: 288,
+                        cacheHeight: 288,
+                        errorBuilder: (_, __, ___) =>
+                            const Icon(Icons.broken_image, size: 48),
+                      ),
                     ),
-                  ),
               ],
             ),
           ],

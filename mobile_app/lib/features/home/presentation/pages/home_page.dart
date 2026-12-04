@@ -35,7 +35,7 @@ class _HomePageState extends State<HomePage> {
             // Cross-fade + slide when switching tabs. The cubits live above
             // (MultiBlocProvider), so no state is lost.
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
+              duration: const Duration(milliseconds: 220),
               switchInCurve: Curves.easeOutCubic,
               transitionBuilder: (child, anim) => FadeTransition(
                 opacity: anim,

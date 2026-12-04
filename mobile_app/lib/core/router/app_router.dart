@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/cubit/session_cubit.dart';
 import '../../features/auth/presentation/pages/confirm_email_page.dart';
+import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/reset_password_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/messages/presentation/pages/send_message_page.dart';
@@ -19,6 +21,8 @@ class Routes {
   static const login = '/login';
   static const signup = '/signup';
   static const confirmEmail = '/confirm-email';
+  static const forgotPassword = '/forgot-password';
+  static const resetPassword = '/reset-password';
   static const home = '/home';
 
   /// Public page: `/u/<userId>` (anyone can open it, logged in or not).
@@ -27,7 +31,13 @@ class Routes {
 }
 
 /// Pages a logged-out user may open.
-const _publicRoutes = {Routes.login, Routes.signup, Routes.confirmEmail};
+const _publicRoutes = {
+  Routes.login,
+  Routes.signup,
+  Routes.confirmEmail,
+  Routes.forgotPassword,
+  Routes.resetPassword,
+};
 
 GoRouter createRouter(SessionCubit session) {
   return GoRouter(
@@ -70,6 +80,24 @@ GoRouter createRouter(SessionCubit session) {
         pageBuilder: (_, state) => fadeSlidePage(
           state,
           ConfirmEmailPage(email: state.uri.queryParameters['email'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: Routes.forgotPassword,
+        // Optional ?email= pre-fills the field (sent from the login form).
+        pageBuilder: (_, state) => fadeSlidePage(
+          state,
+          ForgotPasswordPage(
+            initialEmail: state.uri.queryParameters['email'] ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: Routes.resetPassword,
+        // /reset-password?email=a@b.com (set by the forgot page)
+        pageBuilder: (_, state) => fadeSlidePage(
+          state,
+          ResetPasswordPage(email: state.uri.queryParameters['email'] ?? ''),
         ),
       ),
       GoRoute(

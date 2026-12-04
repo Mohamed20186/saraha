@@ -23,6 +23,17 @@ abstract class AuthRepository {
 
   Future<Either<Failure, Unit>> resendOtp(String email);
 
+  /// Emails a 6-digit reset code (always succeeds for unknown emails).
+  Future<Either<Failure, Unit>> forgotPassword(String email);
+
+  /// Sets a new password using the emailed code. The user must log in again.
+  Future<Either<Failure, Unit>> resetPassword({
+    required String email,
+    required String otp,
+    required String password,
+    required String confirmPassword,
+  });
+
   /// On success the tokens are stored, so the session survives app restarts.
   Future<Either<Failure, AuthTokens>> login({
     required String email,

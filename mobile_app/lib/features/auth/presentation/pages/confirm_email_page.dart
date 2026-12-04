@@ -57,6 +57,9 @@ class _ConfirmEmailViewState extends State<_ConfirmEmailView> {
     _timer?.cancel();
     setState(() => _secondsLeft = _cooldownSeconds);
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      // Same guard as the reset-password page: the timer can fire after
+      // the user leaves this page, and setState after dispose crashes.
+      if (!mounted) return t.cancel();
       if (_secondsLeft <= 1) t.cancel();
       setState(() => _secondsLeft--);
     });

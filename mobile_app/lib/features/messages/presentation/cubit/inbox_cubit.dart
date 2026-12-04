@@ -65,12 +65,19 @@ class InboxCubit extends Cubit<InboxState> {
 
   static const _pageSize = 10;
 
+  // Every load() bumps this. A loadMore() started before a filter change
+  // or refresh must not append its (now stale) page to the new list.
+  int _generation = 0;
+
   /// First page (also used for pull-to-refresh and when the filter changes).
   Future<void> load({MessageFilter? filter}) async {
     final f = filter ?? state.filter;
+    final generation = ++_generation;
     emit(InboxState(filter: f)); // back to the loading state
-    final result =
-        await listUseCase(ListMessagesParams(page: 1, limit: _pageSize, filter: f));
+    final result = await listUseCase(
+        ListMessagesParams(page: 1, limit: _pageSize, filter: f));
+    // A newer load() started while this one was in flight: its result wins.
+    if (isClosed || generation != _generation) return;
     result.fold(
       (failure) => emit(InboxState(
         status: InboxStatus.error,
@@ -88,11 +95,21 @@ class InboxCubit extends Cubit<InboxState> {
 
   Future<void> loadMore() async {
     if (!state.hasNextPage || state.loadingMore) return;
+    final generation = _generation;
+    final filterAtStart = state.filter;
     emit(state.copyWith(loadingMore: true));
     final next = state.page + 1;
     final result = await listUseCase(
-      ListMessagesParams(page: next, limit: _pageSize, filter: state.filter),
+      ListMessagesParams(page: next, limit: _pageSize, filter: filterAtStart),
     );
+    // Filter changed / refreshed while paging: the new list already
+    // replaced this one, so dropping this page is correct (and avoids
+    // appending page 2 of the old filter onto page 1 of the new one).
+    if (isClosed ||
+        generation != _generation ||
+        state.filter != filterAtStart) {
+      return;
+    }
     result.fold(
       (failure) => emit(state.copyWith(loadingMore: false, failure: failure)),
       (page) => emit(state.copyWith(
@@ -104,8 +121,7 @@ class InboxCubit extends Cubit<InboxState> {
     );
   }
 
-  Future<void> toggleStar(Message m) =>
-      _update(m, isStarred: !m.isStarred);
+  Future<void> toggleStar(Message m) => _update(m, isStarred: !m.isStarred);
 
   Future<void> markRead(Message m) async {
     if (!m.isRead) await _update(m, isRead: true);
